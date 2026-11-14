@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { METHODOLOGY_VERSION } from "../src/domain/policy";
 
 // /methodology (M6 step 5): docs/methodology.md rendered on the site, with a plain-
 // English summary, deep links from the comps table's column headers, and the footer.
@@ -14,7 +15,10 @@ test("the methodology page shows the summary and the full definitions", async ({
   await expect(
     page.getByRole("heading", { name: "10. Multiples and the NM policy" }),
   ).toBeVisible();
-  await expect(page.getByText(/Methodology version: 0\.4\.3/)).toBeVisible();
+  // Read from policy.ts, so a methodology bump can't leave this test behind.
+  await expect(
+    page.getByText(`Methodology version: ${METHODOLOGY_VERSION}`),
+  ).toBeVisible();
   const axe = await new AxeBuilder({ page }).analyze();
   expect(
     axe.violations.filter((v) => ["serious", "critical"].includes(v.impact!)),
