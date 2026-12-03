@@ -52,7 +52,7 @@ Green CI means the code builds and the tests pass. It is not proof the numbers a
 - EV leaves out preferred stock, noncontrolling interests and equity investments; PeerSet warns when they look material. Preferred stock or noncontrolling interest held in temporary equity is classified by its label; when PeerSet still can't classify the item, it names the temporary-equity line in a caution instead (Lucid's $2.9 billion of redeemable convertible preferred is the known case).
 - Peers come from SIC codes and revenue scale, not economic judgment.
 - Prices are user inputs: typed, or filled by your own browser with your own free Alpha Vantage key (PeerSet never sees the key). There are no historical prices.
-- Only U.S. 10-K/10-Q filers reporting in USD; no 20-F filers, ADRs or financial companies (SIC 6000–6799).
+- Only U.S. 10-K/10-Q filers reporting in USD; no 20-F filers or ADRs. Among financial companies (SIC 6000–6799) only banks and digital-asset companies are supported; any other is Unsupported.
 - Company-specific XBRL extension tags are ignored, so some companies come out Unsupported. Lucid, for example, tags its cash-flow D&A with its own concept, so PeerSet uses the standard D&A tag from its notes instead (a $30,000 difference).
 - Multi-class P/E and unlisted share classes are Unsupported.
 - LTM is only as current as each company's latest filing; laggards are flagged, not fixed.
