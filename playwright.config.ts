@@ -1,6 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 import { FIXTURE_PINS } from "./tests/helpers/fixturePins";
 
+// E2E_PORT moves the tests off 3000 when another server is already running there;
+// reuseExistingServer would otherwise run them against that other app.
+const PORT = Number(process.env.E2E_PORT ?? 3000);
+const BASE_URL = `http://localhost:${PORT}`;
+
 // End-to-end tests in fixture mode (M3): the server answers SEC requests from
 // tests/fixtures/sec, so these never call live SEC. Run `npm run build` first.
 export default defineConfig({
@@ -18,14 +23,15 @@ export default defineConfig({
   expect: { timeout: 25_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: BASE_URL,
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "npm run start",
-    url: "http://localhost:3000",
+    url: BASE_URL,
     env: {
+      PORT: String(PORT),
       PEERSET_SEC_FIXTURES: "1",
       PRICE_PROVIDER: "user",
       // One frozen filing per ticker (tests/helpers/fixturePins.ts).
