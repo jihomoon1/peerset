@@ -42,7 +42,7 @@ export const CACHE_SECONDS = {
 
 // Bump by hand when the cached fundamentals' shape or values change without a
 // methodology bump (a bug fix, a new field), so no instance serves the old entry.
-export const FUNDAMENTALS_CACHE_VERSION = 1;
+export const FUNDAMENTALS_CACHE_VERSION = 2;
 
 // How long an export may reuse another request's submissions check instead of
 // asking SEC again (ADR 0012). A filing SEC lists in the last 10 minutes may be

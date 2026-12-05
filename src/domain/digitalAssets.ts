@@ -88,6 +88,17 @@ export function computeDigitalAssets(
       lines,
       method: "face",
     };
+  // Missing is never zero: crypto lines that all show "—" are not a holding of 0.
+  if (!lines.some((l) => l.included && l.fact))
+    return {
+      metric: {
+        status: "missing",
+        reason: "the balance sheet's digital-asset lines show no amount",
+        warnings,
+      },
+      lines,
+      method: "face",
+    };
   return {
     metric: sumOf(lines, input.date, FORMULA, warnings),
     lines,

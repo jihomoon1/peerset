@@ -14,6 +14,12 @@ export const NCI_MATERIALITY = 0.05; // §9: NCI > 5% of market cap warns
 export const FISCAL_YEAR_DAYS = { min: 350, max: 378 } as const; // §2
 export const YTD_START_TOLERANCE_DAYS = 7; // §2
 export const PRIOR_YTD_DURATION_TOLERANCE_DAYS = 7; // §2
+// §2 search bounds: which periods are candidates for an LTM component. They never
+// decide the result on their own: a period outside them is "missing", one inside
+// them still has to pass the §2 checks. Both outcomes are Unsupported.
+export const LTM_MIN_ANNUAL_DAYS = 300; // longer than any 9-month YTD (≤ 280 days for 40 weeks)
+export const LTM_COMPONENT_SEARCH_DAYS = 45; // around the expected FY end and prior-YTD start
+export const LTM_53_WEEK_DAYS = 371; // §2: an LTM window this long covers 53 weeks
 export const PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS = 10; // §2
 export const DEBT_TOTAL_TAG_TOLERANCE_USD = 100_000; // §7: 0.1M USD, full units
 export const STATEMENT_CACHE_SECONDS = 30 * 24 * 3600; // §14: per accession, filings never change

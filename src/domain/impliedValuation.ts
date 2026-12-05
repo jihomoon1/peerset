@@ -7,7 +7,7 @@
 import type { ShareClassBlocker } from "./capitalization";
 import type { CompsTable } from "./comps";
 import type { MetricStats } from "./stats";
-import type { Metric } from "./types";
+import type { IssuerKind, Metric } from "./types";
 
 export const IMPLIED_MULTIPLES = [
   {
@@ -56,6 +56,7 @@ export interface ImpliedInput {
   ebitda: Metric;
   totalDebt: Metric;
   cash: Metric;
+  targetKind?: IssuerKind | null;
   shares: number[]; // one count per share class
   // Set when the cover share counts can't be used (methodology §6): a class can still
   // carry a count then (e.g. one consolidated count for two listed symbols), so the
@@ -85,21 +86,23 @@ export function impliedValuation(
   const debt = usable(input.totalDebt);
   const cash = usable(input.cash);
   const common =
-    debt === null
-      ? why("Total debt", input.totalDebt)
-      : cash === null
-        ? why("Cash and short-term investments", input.cash)
-        : input.sharesBlocker
-          ? `shares: ${
-              input.sharesBlocker.status === "missing"
-                ? input.sharesBlocker.reason
-                : input.sharesBlocker.reason.message
-            }`
-          : input.shares.length === 0
-            ? "no cover-page share count"
-            : input.shares.length > 1
-              ? "several share classes: one implied price can't be split across classes"
-              : null;
+    input.targetKind === "bank"
+      ? "banks are valued on equity: EV doesn't apply" // §13D
+      : debt === null
+        ? why("Total debt", input.totalDebt)
+        : cash === null
+          ? why("Cash and short-term investments", input.cash)
+          : input.sharesBlocker
+            ? `shares: ${
+                input.sharesBlocker.status === "missing"
+                  ? input.sharesBlocker.reason
+                  : input.sharesBlocker.reason.message
+              }`
+            : input.shares.length === 0
+              ? "no cover-page share count"
+              : input.shares.length > 1
+                ? "several share classes: one implied price can't be split across classes"
+                : null;
 
   const one = (spec: (typeof IMPLIED_MULTIPLES)[number]): ImpliedResult => {
     if (common) return { status: "unsupported", reason: common };
@@ -172,6 +175,7 @@ export function impliedValuationOf(
     cash: v.bridge.cashAndInvestments,
     shares: v.shareClasses.map((c) => c.shares),
     sharesBlocker: target.fundamentals!.shareClasses.blocker,
+    targetKind: target.fundamentals!.kind,
     stats: table.stats,
   });
 }

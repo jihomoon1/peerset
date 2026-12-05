@@ -7,6 +7,9 @@ import { addDays, daysBetween } from "./dates";
 import { selectFact, type PeriodKey } from "./factSelection";
 import {
   FISCAL_YEAR_DAYS,
+  LTM_COMPONENT_SEARCH_DAYS as COMPONENT_SEARCH_DAYS,
+  LTM_MIN_ANNUAL_DAYS as MIN_ANNUAL_DAYS,
+  LTM_53_WEEK_DAYS as WEEKS_53_DAYS,
   PERIODIC_FORMS,
   PRIOR_YTD_DURATION_TOLERANCE_DAYS,
   PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS,
@@ -45,14 +48,7 @@ export type LtmResult =
       calc?: LTMCalculation; // present when the components were found but a check failed
     };
 
-// Search bounds that decide which periods are candidates for each component. They
-// never decide the result on their own: a period outside them is "missing", one
-// inside them still has to pass the §2 checks. Both outcomes are Unsupported.
-const MIN_ANNUAL_DAYS = 300; // longer than any 9-month YTD (≤ 280 days for 40 weeks)
-const COMPONENT_SEARCH_DAYS = 45; // around the expected FY end and prior-YTD start
-
 const YEAR_DAYS = 365;
-const WEEKS_53_DAYS = 371;
 
 // Inclusive length: 2025-01-01 to 2025-12-31 is 365 days.
 const lengthDays = (start: string, end: string) => daysBetween(start, end) + 1;

@@ -171,6 +171,13 @@ describe("screening profile for the peer index (§13E)", () => {
 });
 
 describe("digital assets (§13C)", () => {
+  it("is Missing, never 0, when the crypto lines show no amount", () => {
+    const item = computeDigitalAssets(
+      sheet([["us-gaap:CryptoAssetFairValueCurrent", "Crypto assets"]], []),
+    );
+    expect(item.metric.status).toBe("missing");
+  });
+
   it("sums the crypto fair-value lines and lists company-concept look-alikes uncounted", () => {
     const item = computeDigitalAssets(
       sheet(
