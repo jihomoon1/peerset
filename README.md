@@ -31,10 +31,10 @@ Every value carries a status (Reported, Derived, NM, Missing or Unsupported). **
 
 ## How the numbers are verified
 
-- **Golden tests** run the pipeline on frozen SEC filings for 8 companies (LII, WSO, GGG, AAON, Carrier, Trane, JCI, Lucid) and check results to the dollar (`tests/golden/`).
-- **Reconciliation tables** compare PeerSet to the rendered filing, row by row: [`docs/reconciliation/`](docs/reconciliation/) ([LII](docs/reconciliation/LII.md), [WSO](docs/reconciliation/WSO.md), [GGG](docs/reconciliation/GGG.md), [JCI](docs/reconciliation/JCI.md), [LCID](docs/reconciliation/LCID.md), [comps golden](docs/reconciliation/comps-golden.md)).
+- **Golden tests** run the pipeline on frozen SEC filings for 10 companies (LII, WSO, GGG, AAON, Carrier, Trane, JCI, Lucid, and, for balance-sheet and kind rules, Fifth Third and Coinbase) and check results to the dollar (`tests/golden/`).
+- **Reconciliation tables** compare PeerSet to the rendered filing, row by row: [`docs/reconciliation/`](docs/reconciliation/) ([LII](docs/reconciliation/LII.md), [WSO](docs/reconciliation/WSO.md), [GGG](docs/reconciliation/GGG.md), [JCI](docs/reconciliation/JCI.md), [LCID](docs/reconciliation/LCID.md), [FITB](docs/reconciliation/FITB.md), [COIN](docs/reconciliation/COIN.md), [comps golden](docs/reconciliation/comps-golden.md)).
 - Golden values change only with a written reconciliation note saying why (new filing, definition change or bug), never to make a test pass.
-- **Methodology:** every financial definition is written down in [`docs/methodology.md`](docs/methodology.md) (version 0.4.3) and shown on the site at [/methodology](https://peerset.vercel.app/methodology).
+- **Methodology:** every financial definition is written down in [`docs/methodology.md`](docs/methodology.md) (version 0.5.1) and shown on the site at [/methodology](https://peerset.vercel.app/methodology).
 - **Tests:** unit, golden, integration and workbook tests (Vitest), plus browser tests with accessibility checks (Playwright and axe). CI never calls live SEC. See [`tests/README.md`](tests/README.md).
 
 Green CI means the code builds and the tests pass. It is not proof the numbers are right; the reconciliation tables are.
@@ -54,7 +54,7 @@ Green CI means the code builds and the tests pass. It is not proof the numbers a
 - Prices are user inputs: typed, or filled by your own browser with your own free Alpha Vantage key (PeerSet never sees the key). There are no historical prices.
 - Only U.S. 10-K/10-Q filers reporting in USD; no 20-F filers or ADRs. Among financial companies (SIC 6000–6799) only banks and digital-asset companies are supported; any other is Unsupported.
 - Company-specific XBRL extension tags are ignored, so some companies come out Unsupported. Lucid, for example, tags its cash-flow D&A with its own concept, so PeerSet uses the standard D&A tag from its notes instead (a $30,000 difference).
-- Multi-class P/E and unlisted share classes are Unsupported.
+- Multi-class P/E is Unsupported. An unlisted share class is priced at the company's ticker only when there is exactly one, assuming 1-for-1 conversion (flagged); otherwise market cap is Unsupported.
 - LTM is only as current as each company's latest filing; laggards are flagged, not fixed.
 - SEC's APIs can behave in undocumented ways; the known lag in SEC's summary data is handled, and others may exist.
 
@@ -75,6 +75,16 @@ npm run dev                  # open http://localhost:3000
 ```
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. End-to-end tests run on frozen SEC fixtures, never live SEC: `npx playwright install chromium`, then `npm run build && npm run e2e`.
+
+## Measuring coverage
+
+```bash
+npx tsx scripts/measure-peers.ts                # peer screening over data/peer-index.json; no network
+npx tsx scripts/measure-coverage.ts --n 20      # 20 random companies through the real SEC pipeline
+npx tsx scripts/measure-coverage.ts --n 100     # the same 20 first, then 80 more
+```
+
+The second script needs `SEC_USER_AGENT` in `.env.local`, saves SEC's responses under `output/sec-cache/` (so `--offline` reruns ask SEC for nothing), and stops at the first 403 or 429. Reports go to `output/`.
 
 ## Tech stack
 
