@@ -2,7 +2,7 @@
 // Source: docs/methodology.md. Changing anything here bumps METHODOLOGY_VERSION
 // and the version in methodology.md together (CLAUDE.md invariant 7).
 
-export const METHODOLOGY_VERSION = "0.5.1";
+export const METHODOLOGY_VERSION = "0.5.2";
 
 // ── §14 policy constants ────────────────────────────────────────────────────
 
@@ -309,8 +309,12 @@ export const FACE = {
     "OtherShortTermInvestments",
     "MarketableSecuritiesCurrent",
     "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent",
     "CertificatesOfDepositAtCarryingValue",
   ),
+  // §8 (0.5.2): doesn't say current or noncurrent, so it counts only on a line above
+  // the total-current-assets row.
+  cashWhenCurrent: usGaap("AvailableForSaleSecuritiesDebtSecurities"),
   // §8: count, with W_RESTRICTED_CASH_INCLUDED.
   cashIncludingRestricted: usGaap(
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -331,6 +335,7 @@ export const FACE = {
     "MarketableSecuritiesNoncurrent",
     "LongTermInvestments",
     "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterestNoncurrent",
   ),
   // §9
   // §9 (0.5.0: banks present preferred stock with its paid-in capital)
@@ -360,6 +365,8 @@ export const FACE = {
     "FiniteLivedIntangibleAssetsNet",
     "IndefiniteLivedIntangibleAssetsExcludingGoodwill",
   ),
+  // §13D (0.5.2): counts only as the single deducted line
+  intangiblesCombined: usGaap("IntangibleAssetsNetIncludingGoodwill"),
 } as const;
 
 // §13C: an assets-side company-concept line that looks like digital assets.
@@ -381,6 +388,9 @@ export const DEBT_LIKE_LABEL =
 export const LEASE_LABEL = /lease/i;
 export const LEASE_DEBT_WORDS = /debt|borrowing|note|loan|credit/i;
 export const FINANCE_LEASE_LABEL = /finance|capital/i;
+// §8 (0.5.2): the row that ends current assets on a classified balance sheet.
+export const CURRENT_ASSETS_TOTAL = "us-gaap:AssetsCurrent";
+
 // §8: an assets-side face line "looks like cash" when its label matches.
 export const CASH_LIKE_LABEL =
   /^cash\b|cash equivalents|short[- ]term (cash )?investments|marketable securities|time deposits/i;

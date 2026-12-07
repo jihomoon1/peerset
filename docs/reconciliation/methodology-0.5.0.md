@@ -13,3 +13,7 @@ The text notes in LCID's goldens that say "since 0.4.3" describe when a rule beg
 ## 0.5.1 (November 11, 2026)
 
 Same kind of change: **definition change, no value change.** 0.5.1 prices an unlisted share class at the company's only listed ticker (§6). The field `"methodologyVersion"` moved from `"0.5.0"` to `"0.5.1"` in the 19 files above and in `COIN-2026Q3-kind.json` and `FITB-2026Q3-kind.json`. No golden company has an unlisted class (Watsco's Class B is listed as WSO-B), so no market cap, EV or multiple moved: the full golden suite passed before and after with only the version field changed.
+
+## 0.5.2 (December 7, 2026)
+
+**Definition change, no golden value change.** 0.5.2 counts two more available-for-sale concepts as cash investments (§8) and makes TCE Unsupported when a combined goodwill-and-intangibles line sits next to other deducted lines (§13D). Only the field `"methodologyVersion"` moved from `"0.5.1"` to `"0.5.2"` in the golden files.

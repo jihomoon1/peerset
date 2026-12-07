@@ -172,6 +172,7 @@ export interface MetricUnsupportedReason {
     | "NOT_FOR_BANKS" // §13D: EV and EBITDA don't apply to banks
     | "NO_PARENT_EQUITY_LINE" // §13D: no StockholdersEquity face line
     | "UNRECOGNIZED_INTANGIBLE_LINE" // §13D
+    | "INTANGIBLE_SUBTOTAL_ON_FACE" // §13D (0.5.2)
     | "NOT_APPLICABLE"; // §13B: a column another kind has no value for
   message: string;
 }

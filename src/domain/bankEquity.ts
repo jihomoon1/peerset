@@ -29,6 +29,7 @@ const unsupported = (
   code:
     | "NO_PARENT_EQUITY_LINE"
     | "UNRECOGNIZED_INTANGIBLE_LINE"
+    | "INTANGIBLE_SUBTOTAL_ON_FACE"
     | "INPUT_UNSUPPORTED",
   message: string,
   warnings: MetricWarning[] = [],
@@ -145,6 +146,7 @@ export function computeTangibleCommonEquity(
   const lines: FaceLineProvenance[] = [];
   const warnings: MetricWarning[] = [];
   const counted = new Set<string>();
+  const deductedConcepts: string[] = [];
   let deducted = 0;
   const inputs: Provenance[] = [{ metric: "commonEquity", value: ce.value }];
   for (const line of input.face.lines) {
@@ -174,6 +176,7 @@ export function computeTangibleCommonEquity(
         provenance(line, true, "goodwill or intangible line: deducted", v.fact),
       );
       deducted += v.fact.value;
+      deductedConcepts.push(line.concept);
       inputs.push(v.fact);
       if (SERVICING_LABEL.test(line.label))
         warnings.push({
@@ -200,6 +203,21 @@ export function computeTangibleCommonEquity(
       };
     }
   }
+  // §13D (0.5.2): the combined line already holds goodwill, so next to another
+  // deducted line something would be subtracted twice.
+  if (
+    deductedConcepts.length > 1 &&
+    deductedConcepts.some((c) => FACE.intangiblesCombined.has(c))
+  )
+    return {
+      metric: unsupported(
+        "INTANGIBLE_SUBTOTAL_ON_FACE",
+        "a combined goodwill-and-intangibles line sits next to other goodwill or intangible lines on the balance sheet",
+        warnings,
+      ),
+      lines,
+      method: "face",
+    };
   return {
     metric: {
       status: "derived",
