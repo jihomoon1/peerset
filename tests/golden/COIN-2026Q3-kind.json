@@ -3,7 +3,7 @@
   "cik": "0001679788",
   "fixture": "COIN",
   "kind": "digitalAsset",
-  "methodologyVersion": "0.5.2",
+  "methodologyVersion": "0.5.3",
   "filing": {
     "accession": "0001679788-26-000122",
     "form": "10-Q",

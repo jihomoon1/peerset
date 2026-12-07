@@ -28,6 +28,7 @@ import type {
 const unsupported = (
   code:
     | "NO_PARENT_EQUITY_LINE"
+    | "PREFERRED_NOT_ON_FACE"
     | "UNRECOGNIZED_INTANGIBLE_LINE"
     | "INTANGIBLE_SUBTOTAL_ON_FACE"
     | "INPUT_UNSUPPORTED",
@@ -38,6 +39,7 @@ const unsupported = (
 export function computeCommonEquity(
   input: BalanceSheetInput,
   preferred: BalanceSheetItem,
+  earnings?: { netIncome: Metric; toCommon: Metric }, // LTM
 ): BalanceSheetItem {
   if (input.face.kind === "unavailable")
     return {
@@ -108,6 +110,24 @@ export function computeCommonEquity(
   for (const l of inEquity)
     lines.push({ ...l, reason: "preferred stock inside equity: subtracted" });
   const preferredTotal = inEquity.reduce((s, l) => s + l.fact!.value, 0);
+  // §13D (0.5.3): income to common below net income means preferred holders took a
+  // share, yet nothing is subtracted: the stock sits elsewhere, e.g. paid-in capital.
+  if (
+    preferredTotal === 0 &&
+    earnings &&
+    isUsable(earnings.netIncome) &&
+    isUsable(earnings.toCommon) &&
+    earnings.netIncome.value > earnings.toCommon.value
+  )
+    return {
+      metric: unsupported(
+        "PREFERRED_NOT_ON_FACE",
+        "net income to common is below net income, but the balance sheet shows no preferred stock amount to subtract",
+        warnings,
+      ),
+      lines,
+      method: "face",
+    };
   const inputs: Provenance[] = [equity, ...inEquity.map((l) => l.fact!)];
   return {
     metric: {
@@ -146,7 +166,7 @@ export function computeTangibleCommonEquity(
   const lines: FaceLineProvenance[] = [];
   const warnings: MetricWarning[] = [];
   const counted = new Set<string>();
-  const deductedConcepts: string[] = [];
+  const deductedRows: { concept: string; total: boolean }[] = [];
   let deducted = 0;
   const inputs: Provenance[] = [{ metric: "commonEquity", value: ce.value }];
   for (const line of input.face.lines) {
@@ -176,7 +196,7 @@ export function computeTangibleCommonEquity(
         provenance(line, true, "goodwill or intangible line: deducted", v.fact),
       );
       deducted += v.fact.value;
-      deductedConcepts.push(line.concept);
+      deductedRows.push(line);
       inputs.push(v.fact);
       if (SERVICING_LABEL.test(line.label))
         warnings.push({
@@ -203,21 +223,29 @@ export function computeTangibleCommonEquity(
       };
     }
   }
-  // §13D (0.5.2): the combined line already holds goodwill, so next to another
-  // deducted line something would be subtracted twice.
+  // §13D (0.5.2, 0.5.3): a combined or "Total …" line already holds other amounts, so
+  // next to another deducted line something would be subtracted twice.
   if (
-    deductedConcepts.length > 1 &&
-    deductedConcepts.some((c) => FACE.intangiblesCombined.has(c))
+    deductedRows.length > 1 &&
+    deductedRows.some((r) => r.total || FACE.intangiblesCombined.has(r.concept))
   )
     return {
       metric: unsupported(
         "INTANGIBLE_SUBTOTAL_ON_FACE",
-        "a combined goodwill-and-intangibles line sits next to other goodwill or intangible lines on the balance sheet",
+        "a combined or total goodwill-and-intangibles line sits next to other goodwill or intangible lines on the balance sheet",
         warnings,
       ),
       lines,
       method: "face",
     };
+  // §13D (0.5.3): goodwill inside another line can't be seen, so say so.
+  if (counted.size === 0)
+    warnings.push({
+      code: "W_NO_INTANGIBLE_LINE",
+      message:
+        "no goodwill or intangible line on the balance sheet: nothing deducted, so TCE may be overstated",
+      severity: "caution",
+    });
   return {
     metric: {
       status: "derived",

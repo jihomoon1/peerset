@@ -17,3 +17,7 @@ Same kind of change: **definition change, no value change.** 0.5.1 prices an unl
 ## 0.5.2 (December 7, 2026)
 
 **Definition change, no golden value change.** 0.5.2 counts two more available-for-sale concepts as cash investments (§8) and makes TCE Unsupported when a combined goodwill-and-intangibles line sits next to other deducted lines (§13D). Only the field `"methodologyVersion"` moved from `"0.5.1"` to `"0.5.2"` in the golden files.
+
+## 0.5.3 (December 7, 2026)
+
+**Definition change, no golden value change.** 0.5.3 makes doubtful bank equity and many-class share cases Unsupported or flagged (§6, §13D). Only the field `"methodologyVersion"` moved from `"0.5.2"` to `"0.5.3"` in the golden files.

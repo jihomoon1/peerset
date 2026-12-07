@@ -2,7 +2,7 @@
 // Source: docs/methodology.md. Changing anything here bumps METHODOLOGY_VERSION
 // and the version in methodology.md together (CLAUDE.md invariant 7).
 
-export const METHODOLOGY_VERSION = "0.5.2";
+export const METHODOLOGY_VERSION = "0.5.3";
 
 // ── §14 policy constants ────────────────────────────────────────────────────
 

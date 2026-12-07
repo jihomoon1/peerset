@@ -211,12 +211,15 @@ export function buildFundamentals(
   const preferred = computePreferred(bs);
   let bank: BankFundamentals | undefined;
   if (kind === "bank") {
-    const commonEquity = computeCommonEquity(bs, preferred);
-    const tangibleCommonEquity = computeTangibleCommonEquity(bs, commonEquity);
     const toCommon = ltmMetric(
       computeLtm(ltm, CONCEPTS.netIncomeToCommon),
       "USD",
     );
+    const commonEquity = computeCommonEquity(bs, preferred, {
+      netIncome: netIncome.metric,
+      toCommon: toCommon.metric,
+    });
+    const tangibleCommonEquity = computeTangibleCommonEquity(bs, commonEquity);
     keep("netIncomeToCommon", toCommon.ltm);
     bank = {
       commonEquity,

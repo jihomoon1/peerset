@@ -148,6 +148,24 @@ describe("computeShareClasses", () => {
     expect(r.classes.map((c) => c.pricedAs)).toEqual(["SYN", "SYN"]);
   });
 
+  it("with three or more classes, an unlisted class stays Unsupported (0.5.3)", () => {
+    const r = computeShareClasses(
+      input({
+        facts: [
+          shares(100, COMMON),
+          shares(20, CLASS_B),
+          shares(5, "us-gaap:CommonClassCMember"),
+        ],
+        textFacts: [symbol("SYN", COMMON)],
+      }),
+    );
+    expect(r.blocker).toMatchObject({
+      status: "unsupported",
+      reason: { code: "UNLISTED_SHARE_CLASS" },
+    });
+    expect(r.classes.every((c) => c.pricedAs === undefined)).toBe(true);
+  });
+
   it("with two listed classes, an unlisted third stays Unsupported", () => {
     const CLASS_A = "us-gaap:CommonClassAMember";
     const CLASS_C = "us-gaap:CommonClassCMember";

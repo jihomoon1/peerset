@@ -131,6 +131,7 @@ export type WarningCode =
   | "W_DIGITAL_ASSETS_NOT_IN_EV" // §13C: digital assets > 5% of market cap
   | "W_EBITDA_INCLUDES_CRYPTO_REMEASUREMENT" // §13C: ASU 2023-08 gains/losses in EBITDA
   | "W_NO_PREFERRED_LINE" // §13D: no preferred line, nothing subtracted (info)
+  | "W_NO_INTANGIBLE_LINE" // §13D (0.5.3): nothing deducted for TCE
   | "W_INTANGIBLES_INCLUDE_SERVICING"; // §13D: deducted line also holds servicing rights
 
 export interface MetricWarning {
@@ -173,6 +174,7 @@ export interface MetricUnsupportedReason {
     | "NO_PARENT_EQUITY_LINE" // §13D: no StockholdersEquity face line
     | "UNRECOGNIZED_INTANGIBLE_LINE" // §13D
     | "INTANGIBLE_SUBTOTAL_ON_FACE" // §13D (0.5.2)
+    | "PREFERRED_NOT_ON_FACE" // §13D (0.5.3)
     | "NOT_APPLICABLE"; // §13B: a column another kind has no value for
   message: string;
 }

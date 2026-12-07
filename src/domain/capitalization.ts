@@ -218,7 +218,9 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
       ]),
     ];
     const only = listedTickers.length === 1 ? listedTickers[0] : undefined;
-    if (only && !unlisted.includes(SINGLE_CLASS)) {
+    // §6 (0.5.3): with three or more classes, conversion rates often differ (Visa).
+    const manyClasses = pairs.length > 2;
+    if (only && !manyClasses && !unlisted.includes(SINGLE_CLASS)) {
       for (const c of classes) if (!c.ticker) c.pricedAs = only;
       const one = unlisted.length === 1;
       warnings.push({
@@ -233,7 +235,9 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
           ? `unlisted share class: ${SINGLE_CLASS} (no dei:TradingSymbol on the cover page)`
           : listedTickers.length > 1
             ? `unlisted share class: ${unlisted[0]} (several listed classes, ${listedTickers.join(", ")}: no single price to use)`
-            : `unlisted share class: ${unlisted[0]}`,
+            : manyClasses
+              ? `unlisted share class: ${unlisted[0]} (three or more share classes: 1-for-1 conversion can't be assumed)`
+              : `unlisted share class: ${unlisted[0]}`,
       );
   }
 
