@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openPriceTools } from "./helpers";
 
 // M4b workbench specs 1–7 in fixture mode. LII's peers come from the fixture peer
 // index (tests/fixtures/peer-index): GGG, AAON, CARR and JCI, the SIC 35 companies
@@ -21,6 +22,7 @@ async function openLii(page: Page, query = "") {
 }
 
 async function pastePrices(page: Page, text = PRICES) {
+  await openPriceTools(page);
   await page.getByLabel(/^Paste prices/).fill(text);
   await page.getByRole("button", { name: "Apply" }).click();
 }

@@ -2,9 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 
-// Price tools that apply to every company in the comps table: the shared price date,
-// the paste box and (as children) the Alpha Vantage autofill. Each company's own price
-// box stays with its row and, for the target, in the valuation block.
+// The price bar above the comps table: the shared price date and the target's price
+// boxes, with the paste box and (as children) the Alpha Vantage autofill behind one
+// button. They stay mounted while hidden, so a running autofill keeps its state.
 export function PricesBlock({
   priceDate,
   dateError,
@@ -12,6 +12,7 @@ export function PricesBlock({
   note,
   onDate,
   onPaste,
+  target,
   children,
 }: {
   priceDate: string;
@@ -20,10 +21,12 @@ export function PricesBlock({
   note?: string; // e.g. how many saved prices were put back
   onDate: (date: string) => void;
   onPaste: (text: string) => string[]; // returns the lines it couldn't use
+  target: ReactNode; // the target's price boxes
   children: ReactNode;
 }) {
   const [paste, setPaste] = useState("");
   const [unmatched, setUnmatched] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
 
   return (
     <section
@@ -33,21 +36,8 @@ export function PricesBlock({
       <h2 id="prices-heading" className="section-bar">
         Prices for the table
       </h2>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-3">
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <p className="text-muted">
-            One date covers every price you type. Enter prices in the table
-            below, or paste several at once. Prices are remembered in this
-            browser.
-          </p>
-          {note && (
-            <p role="status" className="font-medium">
-              {note}
-            </p>
-          )}
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
+        <form onSubmit={(e) => e.preventDefault()}>
           <div className="flex flex-col items-start gap-1">
             <label htmlFor="price-date" className="font-medium">
               Price date
@@ -69,6 +59,34 @@ export function PricesBlock({
             )}
           </div>
         </form>
+        {target}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="price-tools"
+          onClick={() => setOpen((o) => !o)}
+          className="self-end rounded-sm border border-rule px-3 py-1 font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Paste or auto-fill prices
+        </button>
+      </div>
+      {note && (
+        <p role="status" className="font-medium">
+          {note}
+        </p>
+      )}
+      <div
+        id="price-tools"
+        hidden={!open}
+        className={
+          open ? "grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-3" : undefined
+        }
+      >
+        <p className="text-muted">
+          One date covers every price you type. Enter peers&apos; prices in the
+          table below, or paste several at once. End-of-day closing prices in
+          USD, not real-time quotes. Prices are remembered in this browser.
+        </p>
         <form
           className="flex flex-col items-start gap-1"
           onSubmit={(e) => e.preventDefault()}

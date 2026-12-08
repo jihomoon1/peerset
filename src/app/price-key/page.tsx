@@ -78,10 +78,11 @@ const STEPS: { title: string; body: ReactNode }[] = [
     title: "Paste the key and press Fill prices",
     body: (
       <>
-        Under &ldquo;Prices for the table&rdquo;, find the Price autofill box.
-        Paste your key into &ldquo;Alpha Vantage key&rdquo; and press Fill
-        prices. Each company&apos;s latest closing price is filled in one at a
-        time, and the page shows the date of the close it used.
+        Under &ldquo;Prices for the table&rdquo;, press &ldquo;Paste or
+        auto-fill prices&rdquo; and find the Price autofill box. Paste your key
+        into &ldquo;Alpha Vantage key&rdquo; and press Fill prices. Each
+        company&apos;s latest closing price is filled in one at a time, and the
+        page shows the date of the close it used.
       </>
     ),
   },

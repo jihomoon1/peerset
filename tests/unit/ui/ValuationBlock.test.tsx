@@ -47,19 +47,8 @@ const workspace = (
   );
 
 function block(f: CompanyFundamentals, quotes: QuoteSnapshot[]) {
-  const tickers = f.shareClasses.classes.map((c) => c.ticker!);
   return renderToStaticMarkup(
-    <ValuationBlock
-      f={f}
-      v={priceCompany(f, quotes, "2026-10-26")}
-      tickers={tickers}
-      inputs={Object.fromEntries(
-        quotes.map((q) => [q.symbol, String(q.close)]),
-      )}
-      errors={{}}
-      providerErrors={[]}
-      onInput={() => {}}
-    />,
+    <ValuationBlock f={f} v={priceCompany(f, quotes, "2026-10-26")} />,
   );
 }
 
@@ -70,17 +59,17 @@ describe("before any price", () => {
     expect(html).toContain("LII price (USD)");
     expect(html).toContain('<label for="price-date"');
     expect(html).toContain('<label for="price-paste"');
-    // The valuation block's five cells (the comps table below repeats them).
-    const block = html.slice(
-      html.indexOf('id="valuation-heading"'),
-      html.indexOf('id="comps-heading"'),
-    );
+    // The valuation block's five cells, now at the bottom of the page.
+    const block = html.slice(html.indexOf('id="valuation-heading"'));
     expect(block.match(/>Needs price</g)).toHaveLength(5);
   });
 
   it("the comps table's target row needs a price in its price and valuation columns", () => {
     const html = workspace(lii);
-    const table = html.slice(html.indexOf('id="comps-heading"'));
+    const table = html.slice(
+      html.indexOf('id="comps-heading"'),
+      html.indexOf('id="valuation-heading"'),
+    );
     expect(table).toContain(">Target<");
     // Price, market cap, EV, EV/Revenue, EV/EBITDA, P/E.
     expect(table.match(/>Needs price</g)).toHaveLength(6);

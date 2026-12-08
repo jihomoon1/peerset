@@ -26,19 +26,6 @@ test("keyboard only: search, drawer, price", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/c\/LII$/);
 
-  const cell = page.getByRole("button", {
-    name: /^EBITDA \(standardized, unadjusted\): .*Show calculation/,
-  });
-  await tabTo(page, cell);
-  await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", {
-    name: "EBITDA (standardized, unadjusted)",
-  });
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(cell).toBeFocused();
-
   const price = page.getByLabel("LII price (USD)");
   await tabTo(page, price);
   await page.keyboard.type("500");
@@ -48,4 +35,18 @@ test("keyboard only: search, drawer, price", async ({ page }) => {
       name: /^Enterprise value: [\d,]+\.\d\. Show EV bridge/,
     }),
   ).toBeVisible();
+
+  const cell = page.getByRole("button", {
+    name: /^EBITDA \(standardized, unadjusted\): .*Show calculation/,
+  });
+  // The operating block sits below the comps table and peer panel.
+  await tabTo(page, cell, 200);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", {
+    name: "EBITDA (standardized, unadjusted)",
+  });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(cell).toBeFocused();
 });
