@@ -42,7 +42,7 @@ export const CACHE_SECONDS = {
 
 // Bump by hand when the cached fundamentals' shape or values change without a
 // methodology bump (a bug fix, a new field), so no instance serves the old entry.
-export const FUNDAMENTALS_CACHE_VERSION = 1;
+export const FUNDAMENTALS_CACHE_VERSION = 2;
 
 // How long an export may reuse another request's submissions check instead of
 // asking SEC again (ADR 0012). A filing SEC lists in the last 10 minutes may be
@@ -263,6 +263,16 @@ export async function loadFundamentals(
     accession,
     deps,
   );
+  // §13B (0.5.0): a SIC 6000–6799 company that is neither a bank nor a
+  // digital-asset company is rejected once its facts are read.
+  if (fundamentals.kind === null) {
+    const reason = fundamentals.kindUnsupported;
+    throw new UnsupportedIssuerError(
+      reason?.message ??
+        "Financial company: not a bank or digital-asset company",
+      `${reason?.code ?? "FINANCIAL_SIC"} (CIK ${cik})`,
+    );
+  }
 
   const bytes = Buffer.byteLength(JSON.stringify(fundamentals));
   deps.logger("fundamentals", {

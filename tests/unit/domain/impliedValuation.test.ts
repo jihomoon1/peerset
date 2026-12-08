@@ -48,6 +48,15 @@ const base = {
 };
 
 describe("impliedValuation", () => {
+  it("is Unsupported for a bank target, because EV doesn't apply (§13D)", () => {
+    const r = impliedValuation({ ...base, targetKind: "bank" });
+    for (const result of [r.evEbitda, r.evRevenue])
+      expect(result).toEqual({
+        status: "unsupported",
+        reason: "banks are valued on equity: EV doesn't apply",
+      });
+  });
+
   it("EV/EBITDA: metric × multiple, then − debt + cash, then ÷ shares", () => {
     const r = impliedValuation(base).evEbitda;
     expect(r.status).toBe("ok");

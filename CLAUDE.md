@@ -3,11 +3,11 @@
 PeerSet is a public, non-commercial, open-source web app that turns a U.S. ticker into first-pass trading comps built from SEC filings. Every number must trace to its filing, period and XBRL concept.
 
 - Source of truth for product and engineering: `docs/blueprint.md`.
-- Source of truth for financial definitions: `docs/methodology.md` (imported below).
+- Source of truth for financial definitions: `docs/methodology.md`. A summary is imported below; read the full section before changing finance code.
 - If a request conflicts with either, stop and ask Jiho.
 - Jiho is a finance student and a beginner programmer: explain important choices in one or two plain sentences.
 
-@docs/methodology.md
+@docs/methodology-summary.md
 
 ## Architecture map (blueprint §12)
 
@@ -73,6 +73,17 @@ A hook (`.claude/hooks/format-edited-file.sh`) runs Prettier on each file Claude
 - Tests: CI never calls live SEC; tests read frozen fixtures under `tests/fixtures/sec/`.
 - SEC requests always send the project User-Agent and `Accept-Encoding: gzip, deflate`; at most 4 requests/second per instance; never retry a 403 or 404.
 - Decisions go in `docs/decisions/NNNN-title.md`.
+
+## Model choice
+
+The saved default is `opusplan`: Opus while in plan mode, Sonnet while doing the work.
+
+- **Small jobs** (lookups, status checks, file listings, commits and pushes, typo and comment fixes, small styling edits) belong on Sonnet or a Haiku helper. For a session of only these, tell Jiho to run `/model sonnet`.
+- **Hard jobs** (design choices, bugs of unknown cause, finance methodology, user-facing wording where nuance matters) stay on the strongest model: plan mode at least, and `/model fable` for methodology or an unknown-cause bug.
+- `/model` saves its choice as the new default, so after such a session `/model opusplan` puts the default back. `claude --model <name>` changes one session only.
+- At the start of a session, if the job looks small and the model is not Sonnet, or looks hard and the model is Sonnet, say once, in one line, which model fits and why, before doing the work. For a methodology change or a bug of unknown cause on Sonnet, read and explain only: do not edit until Jiho has switched models or said to continue on Sonnet.
+- If a result from a cheaper model fails a check (typecheck, lint, tests, build or the methodology review), say so and re-run on the stronger model. Never silently.
+- Approved merges, merged-branch cleanup and roadmap ticks go to the `pr-closeout` helper (Haiku). It is added by PR #21; until that merges, do those steps on Sonnet. `methodology-reviewer` stays on Fable.
 
 ## Secrets
 

@@ -2,6 +2,17 @@
 
 PeerSet was built in milestones, one pull request each. Before 1.0.0 the app version in `package.json` stayed at 0.x and no releases were tagged, so earlier entries are listed by milestone and merge date. Methodology versions are in [`docs/methodology.md`](docs/methodology.md) §15.
 
+## Unreleased (M7 banks and digital-asset companies, and coverage work)
+
+- **Methodology 0.5.0:** banks (P/E, P/BV, P/TBV, ROTCE) and digital-asset companies (digital assets, market cap ÷ digital assets); peers screened within the same kind. The committed peer index must be rebuilt before bank and digital-asset targets can be screened.
+- **Methodology 0.5.1:** an unlisted share class is priced at the company's only listed ticker, with a caution.
+- **Methodology 0.5.2:** two more available-for-sale concepts count as cash investments; a combined goodwill-and-intangibles line next to other goodwill lines makes tangible common equity Unsupported.
+- **Methodology 0.5.3:** bank equity is Unsupported when preferred stock is not visible on the balance sheet or an intangible total sits beside its parts, and flagged when no goodwill line exists; an unlisted class is priced as listed only when there are no more than two classes.
+- Home page, workbench, price-key guide, export options and remembered prices.
+- **Fixes:** digital-asset lines that show no amount are Missing, not 0; a bank target gets no implied EV valuation.
+- **Coverage scripts:** `scripts/measure-peers.ts` and `scripts/measure-coverage.ts`.
+- **Maintenance:** Next.js 16.4.6 and fast-xml-parser 5.12.1 (security advisories); `E2E_PORT` for the browser tests.
+
 ## 1.1.0 (v1.1: fill prices with your own key, SEC pacing, warnings)
 
 - **Fill prices with your own key:** the visitor's browser calls Alpha Vantage with the visitor's own free key; PeerSet's servers never see the key or the quotes (`docs/licensing.md`). Sequential calls 1.2 s apart, at most 13 per click; daily-limit, burst, invalid-key and unknown-symbol messages; same-day cache in the browser. Filled prices carry their own source and date on the as-of strip, the EV bridge, the footer, the workbook header and the Sources sheet (#20, #24).

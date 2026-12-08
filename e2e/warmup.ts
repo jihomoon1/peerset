@@ -1,6 +1,9 @@
 // Renders the fixture companies once before the specs run, so the first tests
 // don't all pay the cold parse at the same time (fixture mode caches in memory).
-export default async function warmup() {
+import type { FullConfig } from "@playwright/test";
+
+export default async function warmup(config: FullConfig) {
+  const baseUrl = config.projects[0].use.baseURL;
   for (const path of [
     "/c/LII",
     "/c/WSO",
@@ -9,7 +12,7 @@ export default async function warmup() {
       (t) => `/api/fundamentals?ticker=${t}`,
     ),
   ]) {
-    const res = await fetch(`http://localhost:3000${path}`);
+    const res = await fetch(`${baseUrl}${path}`);
     if (!res.ok) throw new Error(`warm-up ${path} returned ${res.status}`);
   }
 }

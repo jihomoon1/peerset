@@ -2,7 +2,7 @@
 // Source: docs/methodology.md. Changing anything here bumps METHODOLOGY_VERSION
 // and the version in methodology.md together (CLAUDE.md invariant 7).
 
-export const METHODOLOGY_VERSION = "0.4.3";
+export const METHODOLOGY_VERSION = "0.5.3";
 
 // ── §14 policy constants ────────────────────────────────────────────────────
 
@@ -14,6 +14,12 @@ export const NCI_MATERIALITY = 0.05; // §9: NCI > 5% of market cap warns
 export const FISCAL_YEAR_DAYS = { min: 350, max: 378 } as const; // §2
 export const YTD_START_TOLERANCE_DAYS = 7; // §2
 export const PRIOR_YTD_DURATION_TOLERANCE_DAYS = 7; // §2
+// §2 search bounds: which periods are candidates for an LTM component. They never
+// decide the result on their own: a period outside them is "missing", one inside
+// them still has to pass the §2 checks. Both outcomes are Unsupported.
+export const LTM_MIN_ANNUAL_DAYS = 300; // longer than any 9-month YTD (≤ 280 days for 40 weeks)
+export const LTM_COMPONENT_SEARCH_DAYS = 45; // around the expected FY end and prior-YTD start
+export const LTM_53_WEEK_DAYS = 371; // §2: an LTM window this long covers 53 weeks
 export const PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS = 10; // §2
 export const DEBT_TOTAL_TAG_TOLERANCE_USD = 100_000; // §7: 0.1M USD, full units
 export const STATEMENT_CACHE_SECONDS = 30 * 24 * 3600; // §14: per accession, filings never change
@@ -23,6 +29,9 @@ export const SCREENING_REVENUE_MAX_AGE_MONTHS = 15; // §13A: FY end vs latest r
 export const PEER_REVENUE_SCREEN = { min: 0.2, max: 5 } as const; // blueprint §10.2
 export const PEERS = { default: 8, min: 5, max: 12 } as const; // blueprint §10.2
 export const EXCLUDED_SIC_RANGE = { min: 6000, max: 6799 } as const; // blueprint §3
+// §13B (0.5.0): inside EXCLUDED_SIC_RANGE only banks and digital-asset companies.
+export const DIGITAL_ASSETS_MATERIALITY = 0.05; // §13C: digital assets > 5% of market cap warns
+export const PEER_ASSETS_SCREEN = { min: 0.2, max: 5 } as const; // §13E: banks, total assets
 // §5: an EPS ratio r is split-like when max(r, 1/r) is within 2% of 1.5 (3-for-2) or
 // of a whole number from 2 to 50 (2-for-1 ... 50-for-1; reverse splits via 1/r).
 export const SPLIT_LIKE_RATIO = {
@@ -174,6 +183,28 @@ export const CONCEPTS = {
     "dei:SecurityExchangeName",
   ],
 
+  // §13B (0.5.0): issuer kind inside SIC 6000–6799, at the balance-sheet date
+  bankDeposits: [
+    "us-gaap:Deposits",
+    "us-gaap:InterestBearingDepositLiabilities",
+    "us-gaap:NoninterestBearingDepositLiabilities",
+  ],
+  cryptoFairValue: [
+    "us-gaap:CryptoAssetFairValue",
+    "us-gaap:CryptoAssetFairValueCurrent",
+    "us-gaap:CryptoAssetFairValueNoncurrent",
+  ],
+  // §13C: the LTM digital-asset fair-value gain or loss named by the EBITDA caution
+  cryptoRemeasurement: [
+    "us-gaap:CryptoAssetRealizedAndUnrealizedGainLossOperating",
+    "us-gaap:CryptoAssetUnrealizedGainLossOperating",
+  ],
+  // §13D: ROTCE numerator; §13E: bank size
+  netIncomeToCommon: [
+    "us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic",
+  ],
+  totalAssets: ["us-gaap:Assets"],
+
   // §5 EPS cross-check and split detection
   epsCrossCheck: ["us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"],
   // Unit "pure", accepted through PURE_UNIT_CONCEPTS.
@@ -278,8 +309,12 @@ export const FACE = {
     "OtherShortTermInvestments",
     "MarketableSecuritiesCurrent",
     "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent",
     "CertificatesOfDepositAtCarryingValue",
   ),
+  // §8 (0.5.2): doesn't say current or noncurrent, so it counts only on a line above
+  // the total-current-assets row.
+  cashWhenCurrent: usGaap("AvailableForSaleSecuritiesDebtSecurities"),
   // §8: count, with W_RESTRICTED_CASH_INCLUDED.
   cashIncludingRestricted: usGaap(
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -300,14 +335,51 @@ export const FACE = {
     "MarketableSecuritiesNoncurrent",
     "LongTermInvestments",
     "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterestNoncurrent",
   ),
   // §9
-  preferred: usGaap("PreferredStockValue"),
+  // §9 (0.5.0: banks present preferred stock with its paid-in capital)
+  preferred: usGaap(
+    "PreferredStockValue",
+    "PreferredStockValueOutstanding",
+    "PreferredStockIncludingAdditionalPaidInCapital",
+    "PreferredStockIncludingAdditionalPaidInCapitalNetOfDiscount",
+  ),
   nci: usGaap(
     "MinorityInterest",
     "RedeemableNoncontrollingInterestEquityCarryingAmount",
   ),
+  // §13C: digital assets
+  digitalAssets: usGaap(
+    "CryptoAssetFairValue",
+    "CryptoAssetFairValueCurrent",
+    "CryptoAssetFairValueNoncurrent",
+  ),
+  // §13D: parent equity, and the goodwill and intangible lines TCE deducts
+  parentEquity: usGaap("StockholdersEquity"),
+  intangibles: usGaap(
+    "Goodwill",
+    "IntangibleAssetsNetExcludingGoodwill",
+    "IntangibleAssetsNetIncludingGoodwill",
+    "OtherIntangibleAssetsNet",
+    "FiniteLivedIntangibleAssetsNet",
+    "IndefiniteLivedIntangibleAssetsExcludingGoodwill",
+  ),
+  // §13D (0.5.2): counts only as the single deducted line
+  intangiblesCombined: usGaap("IntangibleAssetsNetIncludingGoodwill"),
 } as const;
+
+// §13C: an assets-side company-concept line that looks like digital assets.
+export const DIGITAL_ASSET_LIKE_LABEL =
+  /\bcrypto|digital assets?\b|\bbitcoin|\bether(eum)?\b/i;
+// §13D: an assets-side line that looks like goodwill or intangibles, and a deducted
+// line that also holds servicing rights.
+export const INTANGIBLE_LIKE_LABEL = /goodwill|intangible/i;
+export const SERVICING_LABEL = /servicing/i;
+// §9 (0.5.0): look-alike lines that never block preferred stock or NCI: share counts
+// and per-share amounts (by concept), dividends (by label).
+export const SHARE_COUNT_CONCEPT = /Shares|PerShare/;
+export const DIVIDEND_LABEL = /dividend/i;
 
 // §7 rule 3: a liabilities-side face line "looks like debt" when its label matches.
 export const DEBT_LIKE_LABEL =
@@ -316,6 +388,9 @@ export const DEBT_LIKE_LABEL =
 export const LEASE_LABEL = /lease/i;
 export const LEASE_DEBT_WORDS = /debt|borrowing|note|loan|credit/i;
 export const FINANCE_LEASE_LABEL = /finance|capital/i;
+// §8 (0.5.2): the row that ends current assets on a classified balance sheet.
+export const CURRENT_ASSETS_TOTAL = "us-gaap:AssetsCurrent";
+
 // §8: an assets-side face line "looks like cash" when its label matches.
 export const CASH_LIKE_LABEL =
   /^cash\b|cash equivalents|short[- ]term (cash )?investments|marketable securities|time deposits/i;

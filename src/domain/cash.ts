@@ -14,6 +14,7 @@ import { selectFact } from "./factSelection";
 import {
   CASH_LIKE_LABEL,
   CONCEPTS,
+  CURRENT_ASSETS_TOTAL,
   FACE,
   RESTRICTED_ONLY_LABEL,
 } from "./policy";
@@ -46,10 +47,38 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
   const counted = new Set<string>();
   let unsupported: MetricUnsupportedReason | undefined;
 
-  for (const line of input.face.lines) {
+  const { lines: faceLines } = input.face;
+  const currentEnd = faceLines.find(
+    (l) => l.concept === CURRENT_ASSETS_TOTAL,
+  )?.order;
+  // §8 (0.5.2): where a concept that doesn't say current or noncurrent sits. One
+  // consolidated fact can't be split, so rows on both sides leave it undecided.
+  const placeOf = (concept: string) => {
+    if (currentEnd === undefined) return "unknown";
+    const above = new Set(
+      faceLines
+        .filter((l) => l.concept === concept)
+        .map((l) => l.order < currentEnd),
+    );
+    if (above.size !== 1) return "unknown";
+    return above.has(true) ? "current" : "noncurrent";
+  };
+
+  for (const line of faceLines) {
     const { concept, label } = line;
     const cashLike = isAssetSide(line) && CASH_LIKE_LABEL.test(label);
-    if (FACE.cash.has(concept) || FACE.cashIncludingRestricted.has(concept)) {
+    const place = FACE.cashWhenCurrent.has(concept) ? placeOf(concept) : null;
+    if (place === "noncurrent") {
+      candidates.push({
+        line,
+        include: false,
+        reason: "long-term investment: not cash",
+      });
+    } else if (
+      FACE.cash.has(concept) ||
+      FACE.cashIncludingRestricted.has(concept) ||
+      place === "current"
+    ) {
       if (counted.has(concept)) {
         candidates.push({
           line,
