@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { enterPrice, valuationRow } from "./helpers";
+import { enterPrice, valuationRow, openPriceTools } from "./helpers";
 
 // Blueprint §6 UX states (M6), in fixture mode. States tested elsewhere:
 //   Metric is NM ............. e2e/negative-ebitda.spec.ts (LCID)
@@ -298,6 +298,7 @@ test("axe: the full workbench, with the EV and statistics drawers", async ({
 }) => {
   await page.goto("/c/LII");
   await expect(page.getByText(/4 of 4 peers loaded/)).toBeVisible();
+  await openPriceTools(page);
   await page
     .getByLabel(/^Paste prices/)
     .fill("LII, 500\nGGG, 80\nAAON, 100\nCARR, 60\nJCI, 80");

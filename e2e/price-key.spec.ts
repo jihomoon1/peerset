@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { openPriceTools } from "./helpers";
 
 // /price-key: how to get a free Alpha Vantage key and use it to fill prices.
 
@@ -34,6 +35,7 @@ test("the footer opens the price-key guide, with no serious axe issues", async (
 
 test("the autofill box links to the guide", async ({ page }) => {
   await page.goto("/c/LII");
+  await openPriceTools(page);
   await page
     .getByRole("region", { name: "Price autofill" })
     .getByRole("link", { name: "Step-by-step guide" })

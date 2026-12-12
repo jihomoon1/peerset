@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+// Home page proof: a real traced number beside the headline (design: December 11, 2026).
+
+test("home: a label, the headline and a traced example on the first screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto("/");
+  await expect(
+    page.getByText("Comps from SEC filings", { exact: true }),
+  ).toBeInViewport();
+  const example = page.getByRole("figure");
+  await expect(example).toBeInViewport();
+  await expect(example).toContainText("1,026.3");
+  await expect(
+    example.getByRole("link", { name: "0001069202-26-000096" }),
+  ).toHaveAttribute("href", /sec\.gov\/Archives/);
+});
+
+test("home at 375 px: no sideways scroll, example below the search", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const search = await page
+    .getByRole("button", { name: "Look up" })
+    .boundingBox();
+  const example = await page.getByRole("figure").boundingBox();
+  expect(example!.y).toBeGreaterThan(search!.y);
+});
