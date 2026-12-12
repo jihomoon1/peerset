@@ -65,6 +65,11 @@ export function TargetPriceInputs({
           {providerErrors.map((e) => `${e.symbol}: ${e.message}`).join(" · ")}
         </p>
       )}
+      {tickers.length > 1 && (
+        <p className="w-full text-muted">
+          Every listed share class needs a price.
+        </p>
+      )}
       {!blocker && v.needsPrice.length > 0 && (
         <p className="w-full">
           Enter {v.needsPrice.join(" and ")}&apos;s closing price to compute its
