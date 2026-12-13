@@ -1,8 +1,9 @@
 "use client";
 import { priceTicker } from "@/domain/capitalization";
 
-// The comps workbench (blueprint §6): the target summary (as-of strip, operating,
-// balance-sheet and valuation blocks), then the peer panel beside the comps table.
+// The comps workbench (blueprint §6): the as-of strip and price bar, then the comps
+// table, implied valuation and peer panel, then the target's operating,
+// balance-sheet and valuation blocks.
 // Holds the peer set, every price input and the shared price date, mirrors them into
 // the URL, and recomputes the whole table in the browser on every change with the
 // same domain code the server uses (blueprint §13). Nothing is stored on a server.
@@ -30,6 +31,7 @@ import { ImpliedValuationBlock } from "./ImpliedValuationBlock";
 import { OperatingBlock } from "./OperatingBlock";
 import { PeerPanel, type PeerSelection } from "./PeerPanel";
 import { TableKey } from "./TableKey";
+import { TargetPriceInputs } from "./TargetPriceInputs";
 import {
   activePeers,
   addPeer,
@@ -305,25 +307,22 @@ export function Workbench({
         priceDate={table.target.valuation!.bridge.dates.price}
         providerOn={providerOn}
       />
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <OperatingBlock f={f} />
-        <BalanceSheetBlock f={f} />
-        <ValuationBlock
-          f={f}
-          v={table.target.valuation!}
-          tickers={targetTickers}
-          inputs={inputs}
-          errors={priced.errors}
-          providerErrors={providerErrors}
-          onInput={onPrice}
-        />
-      </div>
-
       <PricesBlock
         priceDate={priceDate}
         dateError={priced.dateError}
         analysisDate={analysisDate}
         note={restoreNote}
+        target={
+          <TargetPriceInputs
+            f={f}
+            v={table.target.valuation!}
+            tickers={targetTickers}
+            inputs={inputs}
+            errors={priced.errors}
+            providerErrors={providerErrors}
+            onInput={onPrice}
+          />
+        }
         onDate={(d) => {
           touch();
           setPriceDate(d);
@@ -438,6 +437,12 @@ export function Workbench({
           onDismiss={(t) => setPeerSet((s) => removePeer(s, t))}
         />
       </section>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <OperatingBlock f={f} />
+        <BalanceSheetBlock f={f} />
+        <ValuationBlock f={f} v={table.target.valuation!} />
+      </div>
     </>
   );
 }

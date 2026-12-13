@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { openPriceTools } from "./helpers";
 
 // M5 export in fixture mode: the comps-golden state (LII with CARR, AAON, TT, WSO and
 // JCI), pasted prices, Export, then the downloaded file read back with ExcelJS. The
@@ -28,6 +29,7 @@ test("export: the downloaded workbook carries the golden key cells", async ({
   const button = page.getByRole("button", { name: "Export to Excel" });
   await expect(button).toBeEnabled();
 
+  await openPriceTools(page);
   await page.getByLabel(/^Paste prices/).fill(PRICES);
   await page.getByRole("button", { name: "Apply" }).click();
   await page.getByLabel("Price date").fill("2026-10-23");

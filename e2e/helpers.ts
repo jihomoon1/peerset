@@ -13,3 +13,12 @@ export function valuationRow(page: Page, label: string) {
     has: page.getByRole("rowheader", { name: label, exact: true }),
   });
 }
+
+// The paste box and autofill sit behind one button (table-first layout).
+export async function openPriceTools(page: Page) {
+  const button = page.getByRole("button", {
+    name: "Paste or auto-fill prices",
+  });
+  if ((await button.getAttribute("aria-expanded")) === "false")
+    await button.click();
+}

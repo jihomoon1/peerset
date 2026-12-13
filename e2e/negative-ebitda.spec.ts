@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enterPrice, valuationRow } from "./helpers";
+import { enterPrice, valuationRow, openPriceTools } from "./helpers";
 
 // Negative-EBITDA fixture (M6, ADR 0004): Lucid Group (LCID), 10-Q for 2026-06-30.
 // Golden: tests/golden/LCID-2026Q2*.json. At the test price 20.00, EV is
@@ -33,6 +33,7 @@ test("LCID added to LII's peers: its NM multiples are excluded from the statisti
   await page.getByLabel("Add a ticker").fill("LCID");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText(/5 of 5 peers loaded/)).toBeVisible();
+  await openPriceTools(page);
   await page
     .getByLabel(/^Paste prices/)
     .fill("LII, 500\nGGG, 80\nAAON, 100\nCARR, 60\nJCI, 80\nLCID, 20");

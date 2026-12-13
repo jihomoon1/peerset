@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TickerSearch } from "@/ui/TickerSearch";
+import { TracedExample } from "@/ui/TracedExample";
 
 const EXAMPLES = ["LII", "WSO", "GGG", "AAON"];
 
@@ -27,31 +28,37 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <section
         aria-labelledby="home-heading"
-        className={`${WRAP} flex flex-col gap-6 py-16 lg:py-24`}
+        className={`${WRAP} grid grid-cols-1 items-center gap-x-16 gap-y-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24`}
       >
-        <h1
-          id="home-heading"
-          className="font-display max-w-4xl text-5xl leading-[1.05] font-bold tracking-[-0.02em] sm:text-7xl"
-        >
-          Every multiple, <br className="hidden sm:block" />
-          traced to the filing.
-        </h1>
-        <p className="max-w-xl text-lg leading-snug">
-          Type a U.S. stock ticker. Get a comps table built from SEC filings.
-        </p>
-        <TickerSearch lookup />
-        <p className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="text-muted">Or try one</span>
-          {EXAMPLES.map((t) => (
-            <Link
-              key={t}
-              href={`/c/${t}`}
-              className="border border-foreground px-3 py-1 font-semibold hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              {t}
-            </Link>
-          ))}
-        </p>
+        <div className="flex flex-col gap-6">
+          <p className="text-xs font-bold tracking-wide uppercase">
+            Comps from SEC filings
+          </p>
+          <h1
+            id="home-heading"
+            className="font-display max-w-4xl text-5xl leading-[1.05] font-bold tracking-[-0.02em] sm:text-7xl"
+          >
+            Every multiple, <br className="hidden sm:block" />
+            <span className="text-accent">traced to the filing.</span>
+          </h1>
+          <p className="max-w-xl text-lg leading-snug">
+            Type a U.S. stock ticker. Get a comps table built from SEC filings.
+          </p>
+          <TickerSearch lookup />
+          <p className="flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="text-muted">Or try one</span>
+            {EXAMPLES.map((t) => (
+              <Link
+                key={t}
+                href={`/c/${t}`}
+                className="border border-foreground px-3 py-1 font-semibold hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {t}
+              </Link>
+            ))}
+          </p>
+        </div>
+        <TracedExample />
       </section>
 
       <section aria-labelledby="how-heading" className="band">

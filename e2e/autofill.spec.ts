@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import ExcelJS from "exceljs";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page, type Request } from "@playwright/test";
+import { openPriceTools } from "./helpers";
 
 // v1.1 "Fill prices" with the visitor's own Alpha Vantage key, in fixture mode.
 // Alpha Vantage is mocked with page.route, so no test reaches the real service.
@@ -79,6 +80,7 @@ function watchOwnOrigin(page: Page) {
 
 async function openLii(page: Page) {
   await page.goto("/c/LII");
+  await openPriceTools(page);
   await expect(page.getByText(/4 of 4 peers loaded/)).toBeVisible();
 }
 

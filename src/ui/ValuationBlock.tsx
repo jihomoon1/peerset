@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { CompanyFundamentals } from "@/domain/fundamentals";
 import type { Metric } from "@/domain/types";
 import type { Valuation } from "@/domain/valuation";
-import type { QuoteError } from "@/lib/quotes";
 import { EvBridgeDrawer } from "./EvBridgeDrawer";
 import { displayValuationCell } from "./pricing";
 
@@ -48,31 +47,18 @@ const ROWS: {
   },
 ];
 
-const inputId = (ticker: string) => `price-${ticker}`;
-
-// The valuation block (blueprint §6): one price per listed class and one price date,
-// (set in the Prices block), then market cap, EV and the three multiples, recomputed in the browser on every
-// keystroke with the same priceCompany the server uses (blueprint §13).
+// The valuation block (blueprint §6): market cap, EV and the three multiples,
+// recomputed in the browser on every keystroke with the same priceCompany the server
+// uses (blueprint §13). The price boxes are in the price bar (TargetPriceInputs).
 export function ValuationBlock({
   f,
   v,
-  tickers,
-  inputs,
-  errors,
-  providerErrors,
-  onInput,
 }: {
   f: CompanyFundamentals;
   v: Valuation;
-  tickers: string[];
-  inputs: Record<string, string>;
-  errors: Record<string, string>;
-  providerErrors: QuoteError[];
-  onInput: (ticker: string, text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const blocker = f.shareClasses.blocker;
 
   const close = () => setOpen(false);
   // Return focus once the drawer has unmounted: while its modal dialog is open the
@@ -89,64 +75,6 @@ export function ValuationBlock({
       <h2 id="valuation-heading" className="section-bar">
         Valuation
       </h2>
-
-      <form
-        className="flex flex-wrap items-start gap-x-6 gap-y-3 text-[13px]"
-        onSubmit={(e) => e.preventDefault()}
-        aria-describedby="price-help"
-      >
-        <p id="price-help" className="w-full text-muted">
-          End-of-day closing prices in USD. Every listed share class needs a
-          price. Prices are inputs, not real-time quotes.
-        </p>
-        {tickers.map((t) => (
-          <div key={t} className="flex flex-col gap-1">
-            <label htmlFor={inputId(t)} className="font-medium">
-              {t} price (USD)
-            </label>
-            <input
-              id={inputId(t)}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              value={inputs[t] ?? ""}
-              onChange={(e) => onInput(t, e.target.value)}
-              aria-invalid={errors[t] ? true : undefined}
-              aria-describedby={errors[t] ? `${inputId(t)}-error` : undefined}
-              placeholder="Needs price"
-              className={`w-32 rounded-sm border px-2 py-1 tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${
-                !inputs[t]?.trim()
-                  ? "border-warn bg-warn-bg"
-                  : "border-rule bg-background"
-              }`}
-            />
-            {errors[t] && (
-              <span id={`${inputId(t)}-error`} className="text-error">
-                {errors[t]}
-              </span>
-            )}
-          </div>
-        ))}
-        {providerErrors.length > 0 && (
-          <p role="status" className="w-full text-warn">
-            {providerErrors.map((e) => `${e.symbol}: ${e.message}`).join(" · ")}
-          </p>
-        )}
-        {!blocker && v.needsPrice.length > 0 && (
-          <p className="w-full">
-            Enter {v.needsPrice.join(" and ")}&apos;s closing price to compute
-            the values below.
-          </p>
-        )}
-        {blocker && (
-          <p className="w-full text-warn">
-            Market cap can&apos;t be built:{" "}
-            {blocker.status === "missing"
-              ? blocker.reason
-              : blocker.reason.message}
-          </p>
-        )}
-      </form>
 
       <table className="w-full max-w-2xl border-collapse text-[13px] tabular-nums">
         <caption className="mb-1 text-left text-muted">
