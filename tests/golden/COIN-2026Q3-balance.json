@@ -1,0 +1,92 @@
+{
+  "ticker": "COIN",
+  "cik": "0001679788",
+  "company": "Coinbase Global, Inc.",
+  "fixture": "COIN/2026Q3",
+  "asOf": "2026-11-10",
+  "filing": {
+    "form": "10-Q",
+    "accession": "0001679788-26-000122",
+    "filed": "2026-10-29",
+    "reportDate": "2026-09-30",
+    "document": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/R2.htm"
+  },
+  "statement": {
+    "name": "Consolidated Balance Sheets",
+    "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/R2.htm",
+    "scale": "Thousands"
+  },
+  "methodologyVersion": "0.5.4",
+  "note": "Every value is read from the filing's rendered balance sheet ('Consolidated Balance Sheets', column Sep. 30, 2026; fixture R2.htm.gz), USD thousands as displayed, times 1,000. Not engine output. 'included' follows methodology §7-§9. Added in 0.5.4 (no earlier COIN golden covered debt, cash or EV). 'Customer custodial funds' (4,462,310) is cash held for customers, matched by 'Customer custodial fund liabilities', and is neither cash (§8) nor debt (§7): its label is not cash-like and its concept is a company concept. 'Obligation to return collateral' (1,311,240) is not a debt line.",
+  "debt": {
+    "lines": [
+      {
+        "label": "Current portion of long-term debt",
+        "concept": "us-gaap:LongTermDebtCurrent",
+        "displayed": "0",
+        "value": 0,
+        "included": true
+      },
+      {
+        "label": "Short-term borrowings",
+        "concept": "us-gaap:ShortTermBorrowings",
+        "displayed": "748,778",
+        "value": 748778000,
+        "included": true
+      },
+      {
+        "label": "Long-term debt",
+        "concept": "us-gaap:LongTermDebtNoncurrent",
+        "displayed": "5,947,844",
+        "value": 5947844000,
+        "included": true
+      }
+    ],
+    "total": 6696622000,
+    "math": "0 + 748,778 + 5,947,844 = 6,696,622",
+    "warnings": []
+  },
+  "cash": {
+    "lines": [
+      {
+        "label": "Cash and cash equivalents",
+        "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "displayed": "$ 8,603,791",
+        "value": 8603791000,
+        "included": true
+      },
+      {
+        "label": "Restricted cash and cash equivalents",
+        "concept": "us-gaap:RestrictedCashAndCashEquivalentsAtCarryingValue",
+        "displayed": "89,158",
+        "value": 89158000,
+        "included": false
+      },
+      {
+        "label": "Marketable investments",
+        "concept": "us-gaap:MarketableSecuritiesCurrent",
+        "displayed": "217,092",
+        "value": 217092000,
+        "included": true
+      }
+    ],
+    "total": 8820883000,
+    "math": "8,603,791 + 217,092 = 8,820,883",
+    "warnings": []
+  },
+  "preferred": {
+    "status": "derived",
+    "label": "Preferred stock, $0.00001 par value; 500,000 shares authorized and zero shares issued and outstanding at each of September 30, 2026 and December 31, 2025",
+    "concept": "us-gaap:TemporaryEquityCarryingAmountAttributableToParent",
+    "displayed": "0",
+    "value": 0
+  },
+  "nci": { "status": "missing" },
+  "enterpriseValue": {
+    "ticker": "COIN",
+    "testPrice": 300,
+    "marketCap": 79429025400,
+    "value": 77304764400,
+    "math": "79,429,025,400 (market cap at the test price, COIN-2026Q3-kind.json) + 6,696,622,000 − 8,820,883,000 = 77,304,764,400"
+  }
+}
