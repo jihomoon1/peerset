@@ -21,3 +21,9 @@ Same kind of change: **definition change, no value change.** 0.5.1 prices an unl
 ## 0.5.3 (December 7, 2026)
 
 **Definition change, no golden value change.** 0.5.3 makes doubtful bank equity and many-class share cases Unsupported or flagged (§6, §13D). Only the field `"methodologyVersion"` moved from `"0.5.2"` to `"0.5.3"` in the golden files.
+
+## 0.5.4 (December 25, 2026)
+
+**Definition change, no golden value change.** 0.5.4 fixes the known limitations (§6 cover titles and 1-for-1 EPS evidence, §8 undivided securities and the current-investment caution, §9 look-alikes by unit, §13B materiality and cross-kind columns, §13D preferred placement and evidence, intangibles off the face). Only the field `"methodologyVersion"` moved from `"0.5.3"` to `"0.5.4"` in the 21 golden files; every expected value is untouched (`git diff tests/golden` shows one version line per file, plus the test-file change below). Fifth Third keeps common equity 31,114, TCE 19,940 and ROTCE 0.121264: its preferred line (2,182) sits below "Total Liabilities" and exceeds its year-to-date preferred dividends (113), and its reported goodwill (9,984) and intangibles (1,190) equal the face lines. Coinbase keeps both classes priced at COIN: its 10-Q reports one diluted EPS for both classes.
+
+**New golden, not a changed one.** `COIN-2026Q3-balance.json` adds Coinbase's debt (6,696,622 thousand), cash (8,820,883 thousand) and EV at the test price of $300 (77,304,764,400), transcribed from the fixture's rendered balance sheet (R2.htm.gz) and checked by `balance.test.ts` (displayed number × scale = value). This is new coverage; no earlier expected value moved. Decided by Claude at Jiho's instruction; not yet reviewed by Jiho.

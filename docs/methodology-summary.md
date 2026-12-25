@@ -14,7 +14,9 @@ Full rules and the version number: `docs/methodology.md`. It wins wherever this 
 8. EBITDA = operating income + D&A, labeled "standardized, unadjusted"; no add-backs.
 9. EV = market cap + total debt − cash and short-term investments. Debt and cash come from balance-sheet face lines; an unrecognized line makes the total Unsupported.
 10. NM: denominator ≤ 0, EV ≤ 0, or a multiple above 100.0x. A missing input shows "—", never NM.
-11. Issuer kinds (0.5.0): SIC outside 6000–6799 is an operating company. Inside it, bank deposits make a bank (valued on P/E, P/BV, P/TBV, ROTCE; no EV or EBITDA) and crypto fair value makes a digital-asset company (operating columns plus digital assets and market cap ÷ digital assets). Anything else is Unsupported. Peers are screened within the target's kind; banks are sized by total assets.
+11. Issuer kinds (0.5.0, materiality 0.5.4): SIC outside 6000–6799 is an operating company. Inside it, bank deposits of at least 10% of total assets make a bank (valued on P/E, P/BV, P/TBV, ROTCE; no EV or EBITDA) and crypto fair value of at least 5% of total assets makes a digital-asset company (operating columns plus digital assets and market cap ÷ digital assets). Anything else is Unsupported. Peers are screened within the target's kind; banks are sized by total assets. A peer of another kind is "not applicable" in every column its own kind doesn't show.
+12. Share classes (0.5.4): cover symbols whose title names preferred stock, depositary shares, notes, warrants, rights or units are not share classes. An unlisted class is priced at the one listed ticker only with two or fewer classes and when the filing's diluted EPS is one for all classes or equal per class.
+13. Bank equity (0.5.4): preferred stock is subtracted only inside equity (below total liabilities, not temporary equity or labeled redeemable). Preferred dividends or preferred shares with no preferred amount on the face, or reported goodwill or intangibles that the face lines don't deduct, make the value Unsupported, never a guess.
 
 ## Read this section of methodology.md before changing code in that area
 

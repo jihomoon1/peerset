@@ -38,7 +38,8 @@ ROTCE = 2,418 ÷ 19,940 = **0.1213 (12.1%)**; PeerSet 0.121264. EBITDA and EV ar
 ## Things to know before checking
 
 - **Share count jumped in 2026.** Common shares outstanding went from 661,197,787 (December 31, 2025) to 907,366,824 (September 30, 2026), per the balance sheet's footnote 2. Ending TCE includes the acquired equity while LTM income includes only part of a year of it, so ROTCE on ending TCE (a disclosed §13D simplification) reads lower than a full-year figure would.
-- The total-deposits line is the bank evidence; the debt and cash rules (§7–§8) are not used for banks.
+- The total-deposits line is the bank evidence (79.5% of total assets, above the 10% materiality rule of 0.5.4). Debt and cash are still read from the face by §7–§8, but no bank value uses them: EV is Unsupported for banks (§13D).
+- 0.5.4 checks: the preferred line (2,182) sits below "Total Liabilities", so it is inside equity and subtracted; it exceeds the nine-month preferred dividends (`DividendsPreferredStock` 113), so the par-only test passes. The goodwill (9,984) and intangibles (1,190, also tagged `FiniteLivedIntangibleAssetsNet` in the notes) the filing reports equal the face lines, so TCE stands.
 
 ## How to check (about 10 minutes)
 
