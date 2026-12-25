@@ -344,7 +344,8 @@ export function CompsTable({
       {row.state === "loading" ? (
         <>
           <td className="px-2 text-xs whitespace-nowrap">
-            Reading filings<span className="sr-only"> for {row.ticker}</span>…
+            <span className="sr-only">Loading {row.ticker}: </span>
+            Reading filings…
           </td>
           {columns.map((c, i) => (
             <td key={c.key} aria-hidden="true" className="px-2">
