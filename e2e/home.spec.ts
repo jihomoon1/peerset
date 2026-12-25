@@ -1,15 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-// Home page proof: a real traced number beside the headline (design: December 11, 2026).
+// Home page proof: a real traced number beside the search (blueprint §6, December 25,
+// 2026 revision).
 
-test("home: a label, the headline and a traced example on the first screen", async ({
+test("home: the one-line heading, the search and a traced example on the first screen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.goto("/");
   await expect(
-    page.getByText("Comps from SEC filings", { exact: true }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Trading comps from SEC filings",
+    }),
   ).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Look up" })).toBeInViewport();
   const example = page.getByRole("figure");
   await expect(example).toBeInViewport();
   await expect(example).toContainText("1,026.3");

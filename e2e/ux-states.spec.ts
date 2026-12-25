@@ -53,9 +53,7 @@ test("§6 No ticker yet: search box, examples and a one-line explanation", async
       page.getByRole("link", { name: t, exact: true }),
     ).toBeVisible();
   await expect(
-    page.getByText(
-      "Type a U.S. stock ticker. Get a comps table built from SEC filings.",
-    ),
+    page.getByText(/^Type a U\.S\. ticker\. PeerSet picks peers/),
   ).toBeVisible();
 });
 

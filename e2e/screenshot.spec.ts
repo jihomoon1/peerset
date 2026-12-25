@@ -9,6 +9,7 @@ test("README screenshot", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/c/LII");
+  await expect(page.getByText(/4 of 4 peers loaded/)).toBeVisible();
   await enterPrice(page, "LII", "500");
   await page
     .getByRole("button", { name: /^EBITDA \(standardized, unadjusted\): / })

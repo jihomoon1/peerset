@@ -42,3 +42,27 @@ test("LII, open EBITDA drawer", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+// Blueprint §6: every color has a dark value with AA contrast.
+test.describe("dark mode", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("home page", async ({ page }) => {
+    await page.goto("/");
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("LII, priced, with the EBITDA drawer", async ({ page }) => {
+    await page.goto("/c/LII");
+    await enterPrice(page, "LII", "500");
+    await expect(
+      page.getByRole("button", { name: /^Enterprise value: [\d,]+\.\d\./ }),
+    ).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+    await page
+      .getByRole("button", { name: /^EBITDA \(standardized, unadjusted\): / })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+});
