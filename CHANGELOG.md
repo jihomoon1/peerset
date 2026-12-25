@@ -12,6 +12,7 @@ PeerSet was built in milestones, one pull request each. Before 1.0.0 the app ver
 - **Fixes:** digital-asset lines that show no amount are Missing, not 0; a bank target gets no implied EV valuation.
 - **Coverage scripts:** `scripts/measure-peers.ts` and `scripts/measure-coverage.ts`.
 - **Maintenance:** Next.js 16.4.6 and fast-xml-parser 5.12.1 (security advisories); `E2E_PORT` for the browser tests.
+- **Security audit:** in-range upgrades for the dev tools (vite, cross-spawn, semver, minimatch, typescript-eslint) and ExcelJS's uuid moved to 11.1.1. The remaining unzipper advisory (GHSA-2756-j7rr-9464, via ExcelJS) is accepted: PeerSet only writes workbooks and never unzips one, so the vulnerable code is never reached.
 
 ## 1.1.0 (v1.1: fill prices with your own key, SEC pacing, warnings)
 

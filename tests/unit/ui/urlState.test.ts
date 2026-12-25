@@ -110,6 +110,21 @@ describe("urlQuery", () => {
     ).toBe("?px=AAON:100");
   });
 
+  // The price box accepts "$1,234.50" (ui/pricing strips $, commas and spaces), so a
+  // shared link must keep that price too, written in plain digits.
+  it("keeps a price typed with a dollar sign, commas or spaces", () => {
+    const query = urlQuery({
+      add: [],
+      remove: [],
+      prices: { LII: "$1,234.50", AAON: "1 000" },
+      priceDate: "2026-10-26",
+      filled: { LII: "2026-10-23" },
+    });
+    expect(query).toBe(
+      "?px=LII:1234.50,AAON:1000&pxdate=2026-10-26&pxav=LII:2026-10-23",
+    );
+  });
+
   it("round-trips", () => {
     const state = {
       add: ["TT"],

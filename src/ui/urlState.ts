@@ -49,6 +49,10 @@ export function validPriceText(text: string): boolean {
   return value > 0 && value < PRICE_LIMIT;
 }
 
+// The price box accepts "$1,234.50" (ui/pricing's priceNumber strips $, commas and
+// spaces); the link carries the same number in plain digits, so it isn't dropped.
+const plainPrice = (text: string) => text.replace(/[$,\s]/g, "");
+
 export function parseUrlState(params: Params): WorkbenchUrlState {
   const prices: Record<string, string> = {};
   for (const part of param(params, "px").split(",")) {
@@ -86,8 +90,8 @@ export function urlQuery(state: WorkbenchUrlState): string {
   if (state.add.length) parts.push(`add=${state.add.join(",")}`);
   if (state.remove.length) parts.push(`remove=${state.remove.join(",")}`);
   const px = Object.entries(state.prices)
-    .filter(([t, p]) => TICKER_PATTERN.test(t) && validPriceText(p.trim()))
-    .map(([t, p]) => `${t}:${p.trim()}`);
+    .filter(([t, p]) => TICKER_PATTERN.test(t) && validPriceText(plainPrice(p)))
+    .map(([t, p]) => `${t}:${plainPrice(p)}`);
   if (px.length) parts.push(`px=${px.join(",")}`);
   if (state.priceDate && isIsoDate(state.priceDate))
     parts.push(`pxdate=${state.priceDate}`);
@@ -96,7 +100,7 @@ export function urlQuery(state: WorkbenchUrlState): string {
       ([t, d]) =>
         TICKER_PATTERN.test(t) &&
         isIsoDate(d) &&
-        validPriceText((state.prices[t] ?? "").trim()),
+        validPriceText(plainPrice(state.prices[t] ?? "")),
     )
     .map(([t, d]) => `${t}:${d}`);
   if (pxav.length) parts.push(`pxav=${pxav.join(",")}`);

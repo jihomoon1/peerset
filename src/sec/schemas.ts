@@ -43,13 +43,31 @@ export const SubmissionsSchema = z.object({
   fiscalYearEnd: z.string().nullable(),
   stateOfIncorporation: z.string().nullable(),
   filings: z.object({
-    recent: z.object({
-      accessionNumber: z.array(z.string()),
-      filingDate: z.array(z.iso.date()),
-      reportDate: z.array(isoDateOrEmpty),
-      form: z.array(z.string()),
-      primaryDocument: z.array(z.string()),
-    }),
+    recent: z
+      .object({
+        accessionNumber: z.array(z.string()),
+        filingDate: z.array(z.iso.date()),
+        reportDate: z.array(isoDateOrEmpty),
+        form: z.array(z.string()),
+        primaryDocument: z.array(z.string()),
+      })
+      // Row i of every array is one filing, so they must be the same length;
+      // otherwise a filing would be paired with another one's date or form.
+      .superRefine((recent, ctx) => {
+        const n = recent.accessionNumber.length;
+        for (const key of [
+          "filingDate",
+          "reportDate",
+          "form",
+          "primaryDocument",
+        ] as const)
+          if (recent[key].length !== n)
+            ctx.addIssue({
+              code: "custom",
+              path: [key],
+              message: `has ${recent[key].length} rows, accessionNumber has ${n}`,
+            });
+      }),
   }),
 });
 export type Submissions = z.infer<typeof SubmissionsSchema>;
