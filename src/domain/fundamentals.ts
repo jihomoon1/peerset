@@ -161,7 +161,7 @@ export function buildFundamentals(
     const m = crypto.metric;
     const message = isUsable(m)
       ? `operating income includes an LTM digital-asset fair-value ${m.value < 0 ? "loss" : "gain"} of ${millions(m.value)} (${crypto.ltm?.concept ?? ""}); EBITDA is not adjusted`
-      : "operating income may include digital-asset fair-value gains and losses (ASU 2023-08); the filing doesn't tag the LTM amount; EBITDA is not adjusted";
+      : "operating income may include digital-asset fair-value gains and losses (ASU 2023-08); no LTM amount could be built from the filing's tags; EBITDA is not adjusted";
     ebitda = {
       ...ebitda,
       warnings: [

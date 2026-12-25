@@ -4,6 +4,7 @@
 
 import {
   faceUnavailableWarning,
+  withTagConflictGuard,
   millions,
   resolveLines,
   sideOf,
@@ -35,8 +36,12 @@ const FALLBACK_FORMULA =
   "Total debt = current debt + noncurrent debt from tags (methodology §7.F, 0.2.1)";
 
 export function computeDebt(input: BalanceSheetInput): BalanceSheetItem {
-  if (input.face.kind === "unavailable")
-    return debtFromTags(input, faceUnavailableWarning(input.face.reason));
+  if (input.face.kind === "unavailable") {
+    const warning = faceUnavailableWarning(input.face.reason);
+    return withTagConflictGuard(input, warning, (at) =>
+      debtFromTags(input, warning, at),
+    );
+  }
 
   const { isLiabilitySide } = sideOf(input.face.lines);
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
@@ -198,11 +203,8 @@ function crossCheck(total: number, input: BalanceSheetInput): MetricWarning[] {
 function debtFromTags(
   input: BalanceSheetInput,
   faceWarning: MetricWarning,
+  at: (concept: string) => ReportedFinancialFact | undefined,
 ): BalanceSheetItem {
-  const at = (concept: string): ReportedFinancialFact | undefined => {
-    const sel = selectFact(input.facts, concept, { end: input.date });
-    return sel.kind === "found" ? sel.fact : undefined;
-  };
   const used: ReportedFinancialFact[] = [];
   const lines: FaceLineProvenance[] = [];
   const take = (f: ReportedFinancialFact, reason: string) => {

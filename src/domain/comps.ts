@@ -53,7 +53,9 @@ export const KIND_COLUMNS: Record<IssuerKind, readonly CompsColumn[]> = {
   ],
 };
 
-// The table's columns follow the target's kind.
+// The table's columns follow the target's kind. A company without a kind (kind null:
+// financial SIC, neither bank nor digital-asset) never loads (§13B); were it passed
+// here it would get the operating columns.
 export function columnsForKind(
   kind: IssuerKind | null,
 ): readonly CompsColumn[] {
@@ -124,33 +126,53 @@ function pricedRow(
 ): Pick<CompsRow, "fundamentals" | "valuation" | "cells" | "needsPrice"> {
   const v = priceCompany(f, quotes, analysisDate);
   const m = v.multiples;
-  return {
-    fundamentals: f,
-    valuation: v,
-    needsPrice: v.needsPrice,
-    cells: {
-      price: priceCell(v),
-      marketCap: v.bridge.marketCap,
-      ev: v.bridge.enterpriseValue,
-      revenue: f.metrics.revenue,
-      ebitda: f.metrics.ebitda,
-      ebitdaMargin: f.metrics.ebitdaMargin,
-      evRevenue: m.evRevenue,
-      evEbitda: m.evEbitda,
-      pe: m.pe,
-      digitalAssets:
-        f.digital?.digitalAssets.metric ??
-        notApplicable("digital-asset companies"),
-      mcapToDigitalAssets:
-        m.mcapToDigitalAssets ?? notApplicable("digital-asset companies"),
-      commonEquity: f.bank?.commonEquity.metric ?? notApplicable("banks"),
-      tangibleCommonEquity:
-        f.bank?.tangibleCommonEquity.metric ?? notApplicable("banks"),
-      rotce: f.bank?.rotce ?? notApplicable("banks"),
-      priceToBook: m.priceToBook ?? notApplicable("banks"),
-      priceToTangibleBook: m.priceToTangibleBook ?? notApplicable("banks"),
-    },
+  const all: Record<CompsColumn, Metric> = {
+    price: priceCell(v),
+    marketCap: v.bridge.marketCap,
+    ev: v.bridge.enterpriseValue,
+    revenue: f.metrics.revenue,
+    ebitda: f.metrics.ebitda,
+    ebitdaMargin: f.metrics.ebitdaMargin,
+    evRevenue: m.evRevenue,
+    evEbitda: m.evEbitda,
+    pe: m.pe,
+    digitalAssets:
+      f.digital?.digitalAssets.metric ??
+      notApplicable("digital-asset companies"),
+    mcapToDigitalAssets:
+      m.mcapToDigitalAssets ?? notApplicable("digital-asset companies"),
+    commonEquity: f.bank?.commonEquity.metric ?? notApplicable("banks"),
+    tangibleCommonEquity:
+      f.bank?.tangibleCommonEquity.metric ?? notApplicable("banks"),
+    rotce: f.bank?.rotce ?? notApplicable("banks"),
+    priceToBook: m.priceToBook ?? notApplicable("banks"),
+    priceToTangibleBook: m.priceToTangibleBook ?? notApplicable("banks"),
   };
+  // §13B (0.5.4): a column the row's own kind doesn't show is "not applicable",
+  // whatever the row could compute (a bank's revenue, its EV reason).
+  const own = columnsForKind(f.kind);
+  const cells = Object.fromEntries(
+    ALL_COMPS_COLUMNS.map((col) => [
+      col,
+      own.includes(col) ? all[col] : notApplicable(kindsWith(col)),
+    ]),
+  ) as Record<CompsColumn, Metric>;
+  return { fundamentals: f, valuation: v, needsPrice: v.needsPrice, cells };
+}
+
+const KIND_NAMES: Record<IssuerKind, string> = {
+  operating: "operating",
+  digitalAsset: "digital-asset",
+  bank: "bank",
+};
+
+// "operating and digital-asset companies", "banks"
+function kindsWith(col: CompsColumn): string {
+  const kinds = (Object.keys(KIND_COLUMNS) as IssuerKind[]).filter((k) =>
+    KIND_COLUMNS[k].includes(col),
+  );
+  if (kinds.length === 1 && kinds[0] === "bank") return "banks";
+  return `${kinds.map((k) => KIND_NAMES[k]).join(" and ")} companies`;
 }
 
 // §13B: a column another kind has no value for (a peer added by hand).

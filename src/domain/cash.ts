@@ -4,18 +4,20 @@
 
 import {
   faceUnavailableWarning,
+  withTagConflictGuard,
+  millions,
   resolveLines,
   sideOf,
   sumOf,
   type BalanceSheetInput,
   type BalanceSheetItem,
 } from "./balanceSheet";
-import { selectFact } from "./factSelection";
 import {
   CASH_LIKE_LABEL,
   CONCEPTS,
   CURRENT_ASSETS_TOTAL,
   FACE,
+  INVESTMENT_LIKE_LABEL,
   RESTRICTED_ONLY_LABEL,
 } from "./policy";
 import type {
@@ -38,13 +40,18 @@ const restrictedWarning = (what: string): MetricWarning => ({
 });
 
 export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
-  if (input.face.kind === "unavailable")
-    return cashFromTags(input, faceUnavailableWarning(input.face.reason));
+  if (input.face.kind === "unavailable") {
+    const warning = faceUnavailableWarning(input.face.reason);
+    return withTagConflictGuard(input, warning, (at) =>
+      cashFromTags(input, warning, at),
+    );
+  }
 
   const { isAssetSide } = sideOf(input.face.lines);
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
   const warnings: MetricWarning[] = [];
   const counted = new Set<string>();
+  const investmentRows = new Set<number>();
   let unsupported: MetricUnsupportedReason | undefined;
 
   const { lines: faceLines } = input.face;
@@ -127,11 +134,54 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
         include: false,
         reason: "looks like cash but its concept is not classified",
       });
+    } else if (
+      currentEnd !== undefined &&
+      line.order < currentEnd &&
+      !line.total &&
+      INVESTMENT_LIKE_LABEL.test(label)
+    ) {
+      // §8 (0.5.4): never silently: a current investment the rules don't count.
+      investmentRows.add(line.order);
+      candidates.push({
+        line,
+        include: false,
+        reason:
+          "current investment line with an unclassified concept: not counted",
+      });
     }
   }
 
   const { lines, unsupported: valueProblem } = resolveLines(candidates, input);
   unsupported ??= valueProblem;
+  // §8 (0.5.4): a cash total next to its parts would count cash twice.
+  const totalRows = new Set(
+    candidates.filter((c) => c.line.total).map((c) => c.line.order),
+  );
+  const summed = lines.filter((l) => l.included && l.value);
+  const totals = summed.filter((l) => FACE.cashTotals.has(l.concept));
+  const overlap =
+    summed.length > 1 &&
+    summed.some((l) => l.order !== null && totalRows.has(l.order))
+      ? summed.find((l) => l.order !== null && totalRows.has(l.order))
+      : totals.length > 1 ||
+          (totals.length === 1 &&
+            summed.some((l) => FACE.cashParts.has(l.concept)))
+        ? totals[0]
+        : summed.some((l) => FACE.shortTermInvestmentParts.has(l.concept))
+          ? summed.find((l) => l.concept === "us-gaap:ShortTermInvestments")
+          : undefined;
+  if (overlap)
+    unsupported ??= {
+      code: "CASH_SUBTOTAL_ON_FACE",
+      message: `'${overlap.label}' (${overlap.concept}) is a total of other cash lines on the balance sheet: adding them would count cash twice`,
+    };
+  for (const l of lines)
+    if (l.order !== null && investmentRows.has(l.order) && l.value)
+      warnings.push({
+        code: "W_INVESTMENT_LINE_NOT_COUNTED",
+        message: `not counted in cash: '${l.label}' ${millions(l.value)} (${l.concept}) sits in current assets but its concept is not a cash or short-term investment concept`,
+        severity: "caution",
+      });
   if (unsupported)
     return {
       metric: { status: "unsupported", reason: unsupported, warnings },
@@ -171,11 +221,8 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
 function cashFromTags(
   input: BalanceSheetInput,
   faceWarning: MetricWarning,
+  at: (concept: string) => ReportedFinancialFact | undefined,
 ): BalanceSheetItem {
-  const at = (concept: string): ReportedFinancialFact | undefined => {
-    const sel = selectFact(input.facts, concept, { end: input.date });
-    return sel.kind === "found" ? sel.fact : undefined;
-  };
   const used: ReportedFinancialFact[] = [];
   const warnings = [faceWarning];
 

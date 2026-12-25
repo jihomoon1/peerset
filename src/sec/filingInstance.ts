@@ -7,7 +7,11 @@
 // (LII, WSO) or as <xbrli:context>, and may bind us-gaap to any prefix.
 
 import { XMLParser } from "fast-xml-parser";
-import { CONCEPT_WHITELIST, isAcceptedUnit } from "@/domain/policy";
+import {
+  CONCEPT_WHITELIST,
+  FACE_LINE_UNITS,
+  isAcceptedUnit,
+} from "@/domain/policy";
 import type {
   FilingReference,
   ReportedFinancialFact,
@@ -226,7 +230,13 @@ export function parseInstance(
       }
 
       const unit = units.get(unitRef);
-      if (!unit || !isAcceptedUnit(concept, unit)) continue;
+      // Whitelisted concepts only in their own unit (§1.2). Face-line concepts outside
+      // the whitelist also in shares or USD per share, so the domain can tell a
+      // share-count line from a dollar line by its unit (§9, 0.5.4).
+      const accepted = CONCEPT_WHITELIST.has(concept)
+        ? isAcceptedUnit(concept, unit ?? "")
+        : unit !== undefined && FACE_LINE_UNITS.has(unit);
+      if (!unit || !accepted) continue;
       if (!DECIMAL.test(raw)) {
         warnings.push({
           code: "W_UNPARSEABLE_VALUE",

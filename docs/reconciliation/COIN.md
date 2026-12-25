@@ -37,6 +37,21 @@ PeerSet: (71,545), named by the caution `W_EBITDA_INCLUDES_CRYPTO_REMEASUREMENT`
 - **Most of Coinbase's crypto is not counted.** The collateral and borrowed lines are matched by liabilities ("Obligation to return collateral" 1,311,240) and the operations line is working inventory; the tags don't say which coins Coinbase owns outright, so only the us-gaap investment line counts. Market cap ÷ digital assets is therefore high for Coinbase, which is right: it is an exchange, not a treasury company.
 - Customer custodial funds (4,462,310) are cash held for customers and are not digital assets.
 
+## Debt, cash and EV at 2026-09-30 (golden `tests/golden/COIN-2026Q3-balance.json`, 0.5.4)
+
+| Line (as labeled)                    | Concept                                           | Filing    | Counted?       |
+| ------------------------------------ | ------------------------------------------------- | --------- | -------------- |
+| Current portion of long-term debt    | `LongTermDebtCurrent`                             | 0         | Yes (debt)     |
+| Short-term borrowings                | `ShortTermBorrowings`                             | 748,778   | Yes (debt)     |
+| Long-term debt                       | `LongTermDebtNoncurrent`                          | 5,947,844 | Yes (debt)     |
+| **Total debt**                       |                                                   | 6,696,622 |                |
+| Cash and cash equivalents            | `CashAndCashEquivalentsAtCarryingValue`           | 8,603,791 | Yes (cash)     |
+| Restricted cash and cash equivalents | `RestrictedCashAndCashEquivalentsAtCarryingValue` | 89,158    | No: restricted |
+| Marketable investments               | `MarketableSecuritiesCurrent`                     | 217,092   | Yes (cash)     |
+| **Cash and short-term investments**  |                                                   | 8,820,883 |                |
+
+At the test price of $300 (both classes priced at COIN), EV = 79,429,025,400 + 6,696,622,000 − 8,820,883,000 = **77,304,764,400**. Customer custodial funds (4,462,310) are matched by a liability of the same amount and count as neither cash nor debt.
+
 ## How to check (about 10 minutes)
 
 1. Open R2.htm and find the four crypto lines (thousands).

@@ -27,7 +27,12 @@ export function computeDigitalAssets(
       metric: {
         status: "missing",
         reason: "balance-sheet face unavailable",
-        warnings: [faceUnavailableWarning(input.face.reason)],
+        warnings: [
+          faceUnavailableWarning(
+            input.face.reason,
+            "digital assets have no tag fallback",
+          ),
+        ],
       },
       lines: [],
       method: "face",
@@ -61,7 +66,28 @@ export function computeDigitalAssets(
     }
   }
 
-  const { lines, unsupported } = resolveLines(candidates, input);
+  const resolved = resolveLines(candidates, input);
+  const { lines } = resolved;
+  let unsupported = resolved.unsupported;
+  // §13C (0.5.4): CryptoAssetFairValue is the total of the current and noncurrent
+  // lines; next to either (or a "Total" crypto row next to another), it double counts.
+  const summed = lines.filter((l) => l.included && l.value);
+  const totalRows = new Set(
+    candidates.filter((c) => c.line.total).map((c) => c.line.order),
+  );
+  const overlap =
+    summed.length > 1
+      ? summed.find(
+          (l) =>
+            l.concept === "us-gaap:CryptoAssetFairValue" ||
+            (l.order !== null && totalRows.has(l.order)),
+        )
+      : undefined;
+  if (overlap)
+    unsupported ??= {
+      code: "DIGITAL_ASSET_SUBTOTAL_ON_FACE",
+      message: `'${overlap.label}' (${overlap.concept}) is a total of other crypto lines on the balance sheet: adding them would count digital assets twice`,
+    };
   const warnings: MetricWarning[] = lines
     .filter(
       (l) =>

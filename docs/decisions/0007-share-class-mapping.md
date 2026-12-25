@@ -34,3 +34,11 @@ So cover symbols can't be used as they stand. Watsco's Class B is `WSOB` on the 
 ## Update: December 7, 2026 (methodology 0.5.3)
 
 An unlisted class is priced at the only listed ticker only when the cover reports no more than two share classes. With three or more, conversion rates often differ, so market cap is Unsupported.
+
+## Update: December 25, 2026 (methodology 0.5.4)
+
+Decided by Claude at Jiho's instruction; not yet reviewed by Jiho.
+
+- **Cover titles.** Cover symbols are classified by their `dei:Security12bTitle` (same context). A title that names preferred stock, depositary shares, notes, debentures, bonds, warrants, rights, units or capital securities before common stock is not a share class, so a bank's listed preferred series or a company's listed notes never count as a second listed class, even when SEC lists them for the CIK. Untitled or unclassifiable symbols are treated as before. The adapter change is in decision 0014.
+- **1-for-1 evidence.** An unlisted class is priced at the one listed ticker only when the latest filing's diluted EPS (`EarningsPerShareDiluted`, every period ending at its balance-sheet date) is reported once for all classes or with the same value for every class. Coinbase reports one diluted EPS for both classes, and its EPS note says the classes' "rights, including the liquidation and dividend rights, … are identical, except with respect to voting" (10-Q 0001679788-26-000122, note 19). Different per-class values, values for only some classes, or no diluted EPS for the period leave the class Unsupported. This replaces the bare assumption of 0.5.1. Strategy has no frozen fixture, so it could not be checked offline.
+- **Wording.** When the cover's one ticker names no class (Coinbase), the caution says so instead of claiming each class lacks a ticker.

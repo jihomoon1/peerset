@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { BalanceSheetItem } from "@/domain/balanceSheet";
 import { buildFundamentals } from "@/domain/fundamentals";
+import { priceCompany } from "@/domain/valuation";
 import { createLimiter, createSecClient } from "@/sec/client";
 import { getCompanyFacts } from "@/sec/freshness";
 import { fixtureFetch } from "../helpers/fixtures";
@@ -42,6 +43,13 @@ interface Golden {
   preferred: GoldenSingle;
   nci: GoldenSingle;
   notDebt?: { concept: string }[];
+  // 0.5.4 (COIN): EV at a test price, from the golden's own market cap, debt and cash.
+  enterpriseValue?: {
+    ticker: string;
+    testPrice: number;
+    marketCap: number;
+    value: number;
+  };
 }
 
 const goldens: Golden[] = readdirSync(import.meta.dirname)
@@ -166,6 +174,35 @@ describe.each(goldens.map((g) => [g.ticker, g] as const))(
       }
     });
 
+    if (g.enterpriseValue) {
+      const ev = g.enterpriseValue;
+      it("EV = market cap + debt − cash, from the golden's own numbers", () => {
+        expect(ev.marketCap + g.debt.total - g.cash.total).toBe(ev.value);
+        const v = priceCompany(
+          f,
+          [
+            {
+              symbol: ev.ticker,
+              close: ev.testPrice,
+              asOfDate: g.asOf,
+              currency: "USD",
+              source: "user_entered",
+              retrievedAt: `${g.asOf}T00:00:00.000Z`,
+            },
+          ],
+          g.asOf,
+        );
+        expect(v.bridge.marketCap).toMatchObject({
+          status: "derived",
+          value: ev.marketCap,
+        });
+        expect(v.bridge.enterpriseValue).toMatchObject({
+          status: "derived",
+          value: ev.value,
+        });
+      });
+    }
+
     it("leaves out the lines the methodology says are not debt", () => {
       const included = f.debt.lines.filter((l) => l.included);
       for (const { concept } of g.notDebt ?? [])
@@ -174,10 +211,11 @@ describe.each(goldens.map((g) => [g.ticker, g] as const))(
   },
 );
 
-it("has the balance-sheet goldens: six from M2a/M4b plus LII Q3 and LCID (M6)", () => {
+it("has the balance-sheet goldens: six from M2a/M4b, LII Q3 and LCID (M6), COIN (0.5.4)", () => {
   expect(goldens.map((g) => g.fixture).sort()).toEqual([
     "AAON/2026Q2",
     "CARR/2026Q2",
+    "COIN/2026Q3",
     "GGG/2026Q3",
     "LCID/2026Q2",
     "LII/2026Q2",

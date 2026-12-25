@@ -5,27 +5,28 @@
 
 import {
   faceUnavailableWarning,
+  withTagConflictGuard,
+  isNonMonetaryLine,
   lineValue,
   resolveLines,
   sumOf,
   type BalanceSheetInput,
   type BalanceSheetItem,
 } from "./balanceSheet";
-import { selectFact } from "./factSelection";
 import {
   CONCEPTS,
-  DIVIDEND_LABEL,
+  DIVIDENDS_PAYABLE_LABEL,
   FACE,
   NCI_LIKE_LABEL,
   isTemporaryEquityNci,
   PREFERRED_LIKE_LABEL,
-  SHARE_COUNT_CONCEPT,
   TEMPORARY_EQUITY_BY_LABEL,
 } from "./policy";
 import type {
   FaceLine,
   FaceLineProvenance,
   MetricUnsupportedReason,
+  MetricWarning,
   ReportedFinancialFact,
 } from "./types";
 
@@ -51,7 +52,12 @@ export const computePreferred = (input: BalanceSheetInput) =>
 export const computeNci = (input: BalanceSheetInput) => compute(input, NCI);
 
 function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
-  if (input.face.kind === "unavailable") return fromTags(input, kind);
+  if (input.face.kind === "unavailable") {
+    const warning = faceUnavailableWarning(input.face.reason);
+    return withTagConflictGuard(input, warning, (at) =>
+      fromTags(input, kind, warning, at),
+    );
+  }
 
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
   const counted = new Set<string>();
@@ -83,16 +89,22 @@ function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
     ) {
       // Totals such as "Total equity including noncontrolling interests" mention
       // the item without being it.
-      // §9 (0.5.0): share counts, per-share amounts and dividends payable are not the
-      // item; a look-alike line with no amount leaves nothing out of EV.
-      if (
-        SHARE_COUNT_CONCEPT.test(line.concept) ||
-        DIVIDEND_LABEL.test(line.label)
-      ) {
+      // §9 (0.5.0, 0.5.4): share counts and per-share amounts (facts in shares or
+      // USD per share) and dividends payable are not the item; a look-alike line with
+      // no amount leaves nothing out of EV.
+      if (isNonMonetaryLine(line, input)) {
         candidates.push({
           line,
           include: false,
-          reason: `share count, per-share or dividend line: not ${kind.noun}`,
+          reason: `share count or per-share line: not ${kind.noun}`,
+        });
+        continue;
+      }
+      if (DIVIDENDS_PAYABLE_LABEL.test(line.label)) {
+        candidates.push({
+          line,
+          include: false,
+          reason: `dividends payable (a liability): not ${kind.noun}`,
         });
         continue;
       }
@@ -144,15 +156,18 @@ function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
   };
 }
 
-function fromTags(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
-  if (input.face.kind !== "unavailable") throw new RangeError("face present");
-  const warning = faceUnavailableWarning(input.face.reason);
+function fromTags(
+  input: BalanceSheetInput,
+  kind: Kind,
+  warning: MetricWarning,
+  at: (concept: string) => ReportedFinancialFact | undefined,
+): BalanceSheetItem {
   const used: ReportedFinancialFact[] = [];
   // §9 fallback: the tags named in the methodology (PreferredStockValue; MinorityInterest,
   // RedeemableNoncontrollingInterestEquityCarryingAmount).
   for (const concept of CONCEPTS.notInEv.filter((c) => kind.concepts.has(c))) {
-    const sel = selectFact(input.facts, concept, { end: input.date });
-    if (sel.kind === "found") used.push(sel.fact);
+    const f = at(concept);
+    if (f) used.push(f);
   }
   const lines: FaceLineProvenance[] = used.map((f) => ({
     order: null,
