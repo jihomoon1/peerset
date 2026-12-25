@@ -29,7 +29,7 @@ export function TargetPriceInputs({
 
   return (
     <form
-      className="flex flex-wrap items-start gap-x-6 gap-y-2"
+      className="flex max-w-sm flex-wrap items-start gap-x-6 gap-y-2"
       onSubmit={(e) => e.preventDefault()}
     >
       {tickers.map((t) => (
