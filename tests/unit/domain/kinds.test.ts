@@ -194,7 +194,10 @@ describe("issuer kind materiality (§13B, 0.5.4)", () => {
   it("is unsupported when total assets are missing, so materiality can't be checked", () => {
     const r = kind([at("us-gaap:Deposits", 80_000 * M)]);
     expect(r.kind).toBeNull();
-    if (r.kind === null) expect(r.reason.message).toContain("without total assets (us-gaap:Assets)");
+    if (r.kind === null)
+      expect(r.reason.message).toContain(
+        "without total assets (us-gaap:Assets)",
+      );
   });
 });
 
@@ -335,7 +338,11 @@ describe("bank equity (§13D)", () => {
     const input = sheet(ASSETS, [EQUITY[0], EQUITY[1], EQUITY[3]]);
     const ce = computeCommonEquity(input, computePreferred(input));
     expect(value(ce.metric)).toBe(1_250 * M);
-    expect(codes(ce.metric)).toEqual(["W_NO_PREFERRED_LINE"]);
+    // §13D (0.5.4): no LTM earnings passed here, so the income test can't run.
+    expect(codes(ce.metric)).toEqual([
+      "W_NO_PREFERRED_LINE",
+      "W_INCOME_TO_COMMON_GAP",
+    ]);
   });
 
   it("deducts a servicing-rights intangible line whole, with a caution", () => {

@@ -419,3 +419,115 @@ describe("compound dividends-payable labels (§9, 0.5.4 review)", () => {
     });
   });
 });
+
+describe("second review of 0.5.4", () => {
+  it("R1: no preferred evidence and no net income to common gives a caution", () => {
+    const input = sheet([...BANK, EQUITY]);
+    const m = computeCommonEquity(input, computePreferred(input), {
+      netIncome: ltm(100 * M),
+      toCommon: { status: "missing", reason: "not tagged", warnings: [] },
+    }).metric;
+    expect(m.status).toBe("derived");
+    expect(m.warnings.map((w) => w.code)).toContain("W_INCOME_TO_COMMON_GAP");
+  });
+
+  it("R3: ShortTermInvestments next to one of its parts is Unsupported", () => {
+    const m = computeCash(
+      sheet([
+        [
+          "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+          "Cash and cash equivalents",
+          100 * M,
+        ],
+        ["us-gaap:ShortTermInvestments", "Short-term investments", 50 * M],
+        [
+          "us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+          "Available-for-sale securities",
+          30 * M,
+        ],
+        CURRENT,
+        ASSETS,
+      ]),
+    ).metric;
+    expect(m).toMatchObject({
+      status: "unsupported",
+      reason: { code: "CASH_SUBTOTAL_ON_FACE" },
+    });
+  });
+
+  it("R4: a dividends-payable label joined by punctuation blocks", () => {
+    for (const label of [
+      "Preferred stock; dividends payable",
+      "Preferred stock (dividends payable included)",
+    ])
+      expect(
+        computePreferred(
+          sheet([
+            ASSETS,
+            ["us-gaap:Liabilities", "Total liabilities", 8_000 * M],
+            ["syn:PreferredX", label, 40 * M],
+            EQUITY,
+          ]),
+        ).metric,
+        label,
+      ).toMatchObject({
+        status: "unsupported",
+        reason: { code: "UNRECOGNIZED_EQUITY_LINE" },
+      });
+  });
+
+  it("R2: one count with a second SEC-listed symbol titled 'units' blocks", () => {
+    const q2 = filing(
+      "0000000001-26-000050",
+      "10-Q",
+      "2026-07-28",
+      "2026-06-30",
+    );
+    const AXIS = "us-gaap:StatementClassOfStockAxis";
+    const t = (concept: string, value: string, member: string) =>
+      textFact({
+        concept,
+        value,
+        start: "2026-01-01",
+        end: "2026-06-30",
+        filing: q2,
+        dimensions: { [AXIS]: member },
+      });
+    const A = "us-gaap:CommonClassAMember";
+    const B = "us-gaap:CommonClassBMember";
+    const r = computeShareClasses({
+      facts: [
+        fact({
+          concept: "dei:EntityCommonStockSharesOutstanding",
+          value: 1_000,
+          end: "2026-08-04",
+          filing: q2,
+          unit: "shares",
+          source: "filing",
+        }),
+      ],
+      textFacts: [
+        t("dei:TradingSymbol", "SYN", A),
+        t("dei:Security12bTitle", "Class A Common Stock", A),
+        t("dei:TradingSymbol", "SYNU", B),
+        t("dei:Security12bTitle", "Class B units", B),
+      ],
+      latest: q2,
+      listings: [
+        { ticker: "SYN", exchange: "NYSE" },
+        { ticker: "SYNU", exchange: "NYSE" },
+      ],
+      balanceSheetDate: "2026-06-30",
+    });
+    expect(r.blocker).toMatchObject({
+      status: "unsupported",
+      reason: { code: "SHARE_CLASS_MISMATCH" },
+    });
+  });
+
+  it("N1: a three-digit SIC is read (SEC drops the leading zero)", () => {
+    expect(
+      classifyIssuer({ sic: "100", facts: [], balanceSheetDate: DATE }).kind,
+    ).toBe("operating");
+  });
+});

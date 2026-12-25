@@ -365,6 +365,19 @@ export const FACE = {
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
   ),
   cashParts: usGaap("Cash", "CashEquivalentsAtCarryingValue"),
+  // §8 (0.5.4): ShortTermInvestments can be the parent of the other short-term
+  // investment concepts; next to one of them on the face it may count twice.
+  shortTermInvestmentParts: usGaap(
+    "OtherShortTermInvestments",
+    "MarketableSecuritiesCurrent",
+    "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent",
+    "CertificatesOfDepositAtCarryingValue",
+    "AvailableForSaleSecuritiesDebtSecurities",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterest",
+    "AvailableForSaleSecurities",
+    "MarketableSecurities",
+  ),
   // §8: count, with W_RESTRICTED_CASH_INCLUDED.
   cashIncludingRestricted: usGaap(
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -429,10 +442,11 @@ export const SERVICING_LABEL = /servicing/i;
 // §9 (0.5.0, narrowed in 0.5.4): look-alike lines that never block preferred stock or
 // NCI: share counts and per-share amounts (decided by the fact's unit, see
 // FACE_LINE_UNITS) and dividends payable, a liability (by label).
-// §9 (0.5.4): a dividends-payable line; a label that joins it to something else
-// ("Preferred stock, including dividends payable") is not exempt.
+// §9 (0.5.4): a dividends-payable line: the label is only "[accrued] [preferred
+// [stock]] dividend(s) payable", optionally followed by a parenthesis. A label that
+// joins it to something else ("Preferred stock; dividends payable") is not exempt.
 export const DIVIDENDS_PAYABLE_LABEL =
-  /^(?!.*\b(?:including|and|plus|with)\b).*dividends? payable/i;
+  /^\s*(?:accrued\s+)?(?:preferred\s+(?:stock\s+)?)?dividends?\s+payable\s*(?:\(.*\))?\s*$/i;
 // §13D (0.5.4): a preferred line whose label says it sits outside permanent equity.
 export const OUTSIDE_EQUITY_LABEL = /redeemable|temporary equity|mezzanine/i;
 export const LIABILITIES_TOTAL = "us-gaap:Liabilities";
@@ -446,6 +460,9 @@ export const INVESTMENT_LIKE_LABEL = /investment|securities/i;
 // "4.125% Notes due 2028" are not. A title naming neither is unclassified.
 export const NOT_COMMON_SECURITY_TITLE =
   /preferred|depositary|\bnotes?\b|debentures?|\bbonds?\b|warrants?|\brights?\b|\bunits?\b|capital securities/i;
+// §6 (0.5.4 review): titles that are surely not a second common security.
+export const CLEARLY_NOT_COMMON_TITLE =
+  /preferred|depositary|\bnotes?\b|debentures?|\bbonds?\b|warrants?|capital securities/i;
 export const COMMON_SECURITY_TITLE = /common|ordinary shares/i;
 
 // §7 rule 3: a liabilities-side face line "looks like debt" when its label matches.

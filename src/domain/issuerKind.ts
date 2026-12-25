@@ -80,8 +80,8 @@ export function classifyIssuer(input: {
   facts: readonly ReportedFinancialFact[];
   balanceSheetDate: string;
 }): IssuerKindResult {
-  // §13B (0.5.4 review): without a four-digit SIC the kind can't be decided.
-  if (!/^\d{4}$/.test(input.sic.trim()))
+  // §13B (0.5.4 review): without a 3- or 4-digit SIC the kind can't be decided.
+  if (!/^\d{3,4}$/.test(input.sic.trim()))
     return {
       kind: null,
       reason: {

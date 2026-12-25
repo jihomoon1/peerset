@@ -11,6 +11,7 @@ import {
 } from "./factSelection";
 import {
   COMMON_SECURITY_TITLE,
+  CLEARLY_NOT_COMMON_TITLE,
   MAX_CLASSES_PRICED_AS_LISTED,
   NOT_COMMON_SECURITY_TITLE,
 } from "./policy";
@@ -215,6 +216,20 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
       ),
     ];
     const plain = symbols.find((t) => Object.keys(t.dimensions).length === 0);
+    // §6 (0.5.4 review): a symbol SEC lists that its title dropped, but whose title
+    // doesn't clearly name preferred stock, debt or warrants (units, rights), may be
+    // a second common security: the one count can't be split.
+    const unclear = coverSymbols.find(
+      (t) =>
+        notCommon(t) &&
+        listingOf(t.value.trim()) !== undefined &&
+        !CLEARLY_NOT_COMMON_TITLE.test(titleOf(t) ?? ""),
+    );
+    if (unclear)
+      blocker ??= unsupported(
+        "SHARE_CLASS_MISMATCH",
+        `one cover share count, and SEC lists ${unclear.value.trim()} ('${titleOf(unclear)}') as well: PeerSet can't tell whether that security shares the count`,
+      );
     coverClassCount = Math.max(1, listed.length);
     if (listed.length > 1)
       blocker = unsupported(

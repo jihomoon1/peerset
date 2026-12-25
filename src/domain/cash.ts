@@ -167,7 +167,9 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
           (totals.length === 1 &&
             summed.some((l) => FACE.cashParts.has(l.concept)))
         ? totals[0]
-        : undefined;
+        : summed.some((l) => FACE.shortTermInvestmentParts.has(l.concept))
+          ? summed.find((l) => l.concept === "us-gaap:ShortTermInvestments")
+          : undefined;
   if (overlap)
     unsupported ??= {
       code: "CASH_SUBTOTAL_ON_FACE",

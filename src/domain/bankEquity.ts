@@ -194,6 +194,16 @@ export function computeCommonEquity(
       message: `LTM net income to common (${millions(earnings.toCommon.value)}) is below net income (${millions(earnings.netIncome.value)}), but the filing reports no preferred stock or preferred dividends at ${input.date}: the gap is taken as participating securities; if preferred stock is carried in paid-in capital, common equity is overstated`,
       severity: "caution",
     });
+  else if (
+    visible === 0 &&
+    !evidence.text &&
+    !(earnings && isUsable(earnings.netIncome) && isUsable(earnings.toCommon))
+  )
+    warnings.push({
+      code: "W_INCOME_TO_COMMON_GAP",
+      message: `the filing reports no preferred stock or preferred dividends at ${input.date}, and LTM net income to common isn't available to compare with net income: if preferred stock is carried in paid-in capital, common equity is overstated`,
+      severity: "caution",
+    });
   const inputs: Provenance[] = [equity, ...inEquity.map((l) => l.fact!)];
   return {
     metric: {
