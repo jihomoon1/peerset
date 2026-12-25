@@ -58,15 +58,19 @@ function latestFiled(candidates: ReportedFinancialFact[]): Selection {
   return { kind: "found", fact: latest.reduce(preferred) };
 }
 
+// unit: only facts in that unit (face-line concepts may also carry share counts or
+// per-share amounts, methodology §9, 0.5.4).
 export function selectFact(
   facts: readonly ReportedFinancialFact[],
   concept: string,
   period: PeriodKey,
+  unit?: ReportedFinancialFact["unit"],
 ): Selection {
   return latestFiled(
     facts.filter(
       (f) =>
         f.concept === concept &&
+        (unit === undefined || f.unit === unit) &&
         PERIODIC_FORMS.has(f.filing.form) &&
         Object.keys(f.dimensions).length === 0 &&
         matchesPeriod(f, period),

@@ -2,7 +2,7 @@
 // Source: docs/methodology.md. Changing anything here bumps METHODOLOGY_VERSION
 // and the version in methodology.md together (CLAUDE.md invariant 7).
 
-export const METHODOLOGY_VERSION = "0.5.3";
+export const METHODOLOGY_VERSION = "0.5.4";
 
 // ── §14 policy constants ────────────────────────────────────────────────────
 
@@ -21,6 +21,7 @@ export const LTM_MIN_ANNUAL_DAYS = 300; // longer than any 9-month YTD (≤ 280 
 export const LTM_COMPONENT_SEARCH_DAYS = 45; // around the expected FY end and prior-YTD start
 export const LTM_53_WEEK_DAYS = 371; // §2: an LTM window this long covers 53 weeks
 export const PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS = 10; // §2
+export const PRIOR_YTD_START_OFFSET_DAYS = 365; // §2: prior-year YTD starts "about one year" earlier
 export const DEBT_TOTAL_TAG_TOLERANCE_USD = 100_000; // §7: 0.1M USD, full units
 export const STATEMENT_CACHE_SECONDS = 30 * 24 * 3600; // §14: per accession, filings never change
 export const SEC_REQUESTS_PER_COMPANY = 7; // §14
@@ -32,6 +33,16 @@ export const EXCLUDED_SIC_RANGE = { min: 6000, max: 6799 } as const; // blueprin
 // §13B (0.5.0): inside EXCLUDED_SIC_RANGE only banks and digital-asset companies.
 export const DIGITAL_ASSETS_MATERIALITY = 0.05; // §13C: digital assets > 5% of market cap warns
 export const PEER_ASSETS_SCREEN = { min: 0.2, max: 5 } as const; // §13E: banks, total assets
+// §13B (0.5.4): a kind needs a material share of total assets at the balance-sheet
+// date, so a company with incidental deposits or a little crypto keeps no kind.
+export const BANK_DEPOSITS_MIN_SHARE = 0.1; // deposits ≥ 10% of total assets
+export const DIGITAL_ASSETS_MIN_SHARE = 0.05; // crypto fair value ≥ 5% of total assets
+// §6 (0.5.3): an unlisted class is priced at the listed ticker only with this many
+// share classes or fewer.
+export const MAX_CLASSES_PRICED_AS_LISTED = 2;
+// §13D (0.5.4): goodwill or intangibles reported at the date above the deducted face
+// lines by more than 1% of the reported amount make TCE Unsupported.
+export const INTANGIBLE_EVIDENCE_TOLERANCE = 0.01;
 // §5: an EPS ratio r is split-like when max(r, 1/r) is within 2% of 1.5 (3-for-2) or
 // of a whole number from 2 to 50 (2-for-1 ... 50-for-1; reverse splits via 1/r).
 export const SPLIT_LIKE_RATIO = {
@@ -46,11 +57,13 @@ export const PERIODIC_FORMS: ReadonlySet<string> = new Set([
   "10-Q/A",
 ]); // §1
 
-// Units accepted for facts (§1.2). Anything else is dropped at the adapter.
-export const ACCEPTED_UNITS: ReadonlySet<string> = new Set([
+// §9 (0.5.4): units the adapter keeps for balance-sheet face-line concepts that are
+// not in the whitelist. Only USD facts are ever summed (lineValue); a line whose
+// facts are shares or USD per share is a share-count or per-share line.
+export const FACE_LINE_UNITS: ReadonlySet<string> = new Set([
   "USD",
-  "USD/shares",
   "shares",
+  "USD/shares",
 ]);
 
 // §1.2: the one concept also accepted in unit "pure" (a ratio, used by §5).
@@ -63,6 +76,7 @@ export const PURE_UNIT_CONCEPTS: ReadonlySet<string> = new Set([
 const SHARE_COUNT_CONCEPTS: ReadonlySet<string> = new Set([
   "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
   "dei:EntityCommonStockSharesOutstanding",
+  "us-gaap:PreferredStockSharesOutstanding", // §13D (0.5.4) evidence
 ]);
 
 // §1.2 (0.4.0): EPS and other per-share facts in USD/shares.
@@ -181,6 +195,9 @@ export const CONCEPTS = {
     "dei:CurrentFiscalYearEndDate",
     "dei:TradingSymbol",
     "dei:SecurityExchangeName",
+    // §6 (0.5.4): each listed security's title, to tell common stock from
+    // preferred stock, depositary shares, notes and warrants.
+    "dei:Security12bTitle",
   ],
 
   // §13B (0.5.0): issuer kind inside SIC 6000–6799, at the balance-sheet date
@@ -204,6 +221,26 @@ export const CONCEPTS = {
     "us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic",
   ],
   totalAssets: ["us-gaap:Assets"],
+  // §13D (0.5.4): evidence that preferred stock exists at the balance-sheet date:
+  // preferred dividends for a period ending on it, or preferred shares outstanding.
+  preferredDividends: [
+    "us-gaap:DividendsPreferredStock",
+    "us-gaap:DividendsPreferredStockCash",
+    "us-gaap:PreferredStockDividendsIncomeStatementImpact",
+    "us-gaap:PreferredStockDividendsAndOtherAdjustments",
+  ],
+  preferredShares: ["us-gaap:PreferredStockSharesOutstanding"],
+  // §13D (0.5.4): goodwill and intangibles reported at the date, on the face or not.
+  goodwill: ["us-gaap:Goodwill"],
+  intangiblesExcludingGoodwill: [
+    "us-gaap:IntangibleAssetsNetExcludingGoodwill",
+    "us-gaap:FiniteLivedIntangibleAssetsNet",
+    "us-gaap:IndefiniteLivedIntangibleAssetsExcludingGoodwill",
+    "us-gaap:OtherIntangibleAssetsNet",
+  ],
+  intangiblesIncludingGoodwill: [
+    "us-gaap:IntangibleAssetsNetIncludingGoodwill",
+  ],
 
   // §5 EPS cross-check and split detection
   epsCrossCheck: ["us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"],
@@ -312,9 +349,14 @@ export const FACE = {
     "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent",
     "CertificatesOfDepositAtCarryingValue",
   ),
-  // §8 (0.5.2): doesn't say current or noncurrent, so it counts only on a line above
-  // the total-current-assets row.
-  cashWhenCurrent: usGaap("AvailableForSaleSecuritiesDebtSecurities"),
+  // §8 (0.5.2, 0.5.4): these don't say current or noncurrent, so they count only on a
+  // line above the total-current-assets row.
+  cashWhenCurrent: usGaap(
+    "AvailableForSaleSecuritiesDebtSecurities",
+    "DebtSecuritiesAvailableForSaleExcludingAccruedInterest",
+    "AvailableForSaleSecurities",
+    "MarketableSecurities",
+  ),
   // §8: count, with W_RESTRICTED_CASH_INCLUDED.
   cashIncludingRestricted: usGaap(
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -376,10 +418,24 @@ export const DIGITAL_ASSET_LIKE_LABEL =
 // line that also holds servicing rights.
 export const INTANGIBLE_LIKE_LABEL = /goodwill|intangible/i;
 export const SERVICING_LABEL = /servicing/i;
-// §9 (0.5.0): look-alike lines that never block preferred stock or NCI: share counts
-// and per-share amounts (by concept), dividends (by label).
-export const SHARE_COUNT_CONCEPT = /Shares|PerShare/;
-export const DIVIDEND_LABEL = /dividend/i;
+// §9 (0.5.0, narrowed in 0.5.4): look-alike lines that never block preferred stock or
+// NCI: share counts and per-share amounts (decided by the fact's unit, see
+// FACE_LINE_UNITS) and dividends payable, a liability (by label).
+export const DIVIDENDS_PAYABLE_LABEL = /dividends? payable/i;
+// §13D (0.5.4): a preferred line whose label says it sits outside permanent equity.
+export const OUTSIDE_EQUITY_LABEL = /redeemable|temporary equity|mezzanine/i;
+export const LIABILITIES_TOTAL = "us-gaap:Liabilities";
+// §8 (0.5.4): a current-assets line that mentions investments or securities but has an
+// unclassified concept gets a caution (it is not counted in cash).
+export const INVESTMENT_LIKE_LABEL = /investment|securities/i;
+// §6 (0.5.4): cover securities by their dei:Security12bTitle. The security named
+// first decides: "Common Stock, and associated Preferred Stock Purchase Rights" is
+// common stock; "Depositary Shares, each representing ... Preferred Stock", "Units,
+// each consisting of one share of common stock and one-half of one warrant" and
+// "4.125% Notes due 2028" are not. A title naming neither is unclassified.
+export const NOT_COMMON_SECURITY_TITLE =
+  /preferred|depositary|\bnotes?\b|debentures?|\bbonds?\b|warrants?|\brights?\b|\bunits?\b|capital securities/i;
+export const COMMON_SECURITY_TITLE = /common|ordinary shares/i;
 
 // §7 rule 3: a liabilities-side face line "looks like debt" when its label matches.
 export const DEBT_LIKE_LABEL =

@@ -8,7 +8,7 @@ import * as policy from "@/domain/policy";
 // without a version bump.
 describe("policy matches methodology §14 (v0.4.0)", () => {
   it("has the approved methodology version", () => {
-    expect(policy.METHODOLOGY_VERSION).toBe("0.5.3");
+    expect(policy.METHODOLOGY_VERSION).toBe("0.5.4");
   });
 
   it("matches the version written in docs/methodology.md", () => {
@@ -49,6 +49,12 @@ describe("policy matches methodology §14 (v0.4.0)", () => {
       "10-Q",
       "10-Q/A",
     ]); // §1
+    // 0.5.4
+    expect(policy.PRIOR_YTD_START_OFFSET_DAYS).toBe(365); // §2: "about one year"
+    expect(policy.MAX_CLASSES_PRICED_AS_LISTED).toBe(2); // §6
+    expect(policy.BANK_DEPOSITS_MIN_SHARE).toBe(0.1); // §13B: deposits ÷ total assets
+    expect(policy.DIGITAL_ASSETS_MIN_SHARE).toBe(0.05); // §13B: crypto ÷ total assets
+    expect(policy.INTANGIBLE_EVIDENCE_TOLERANCE).toBe(0.01); // §13D: 1% of reported
   });
 
   it("has the §3 priority lists in order", () => {
@@ -221,6 +227,7 @@ describe("policy matches methodology §14 (v0.4.0)", () => {
       "dei:CurrentFiscalYearEndDate",
       "dei:TradingSymbol",
       "dei:SecurityExchangeName",
+      "dei:Security12bTitle", // §6 (0.5.4): tells common stock from preferred and notes
     ]);
   });
 
@@ -249,7 +256,15 @@ describe("policy matches methodology §14 (v0.4.0)", () => {
     expect(policy.PURE_UNIT_CONCEPTS).toEqual(
       new Set(["us-gaap:StockholdersEquityNoteStockSplitConversionRatio1"]),
     );
-    expect(policy.ACCEPTED_UNITS.has("pure")).toBe(false);
+  });
+
+  it("keeps face-line facts in dollars, shares or dollars per share (§9, 0.5.4)", () => {
+    expect([...policy.FACE_LINE_UNITS]).toEqual([
+      "USD",
+      "shares",
+      "USD/shares",
+    ]);
+    expect(policy.FACE_LINE_UNITS.has("pure")).toBe(false);
   });
 
   it("whitelist is exactly the union of every concept list", () => {

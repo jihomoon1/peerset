@@ -407,6 +407,27 @@ describe("parser edge cases (synthetic)", () => {
     ]);
   });
 
+  it("keeps face-line facts in shares or USD per share, with their unit (methodology §9, 0.5.4)", () => {
+    const { facts } = parseInstance(
+      instance(`
+        <gaap:PreferredStockSharesIssued contextRef="i" unitRef="sh" decimals="INF">400000</gaap:PreferredStockSharesIssued>
+        <co:PreferredParValue contextRef="i" unitRef="eps" decimals="2">0.01</co:PreferredParValue>
+        <co:PreferredRatio contextRef="i" unitRef="pure" decimals="2">3</co:PreferredRatio>`),
+      FILING,
+      {
+        extraConcepts: new Set([
+          "us-gaap:PreferredStockSharesIssued",
+          "co:PreferredParValue",
+          "co:PreferredRatio",
+        ]),
+      },
+    );
+    expect(facts.map((f) => [f.concept, f.value, f.unit])).toEqual([
+      ["us-gaap:PreferredStockSharesIssued", 400000, "shares"],
+      ["co:PreferredParValue", 0.01, "USD/shares"],
+    ]);
+  });
+
   it("drops units outside USD, shares and USD/shares (pure only for the split ratio)", () => {
     const { facts } = parseInstance(
       instance(

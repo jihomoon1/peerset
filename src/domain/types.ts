@@ -33,7 +33,8 @@ export interface ReportedFinancialFact {
 }
 
 // Non-numeric whitelisted facts from a filing instance: cover-page text such as
-// dei:TradingSymbol, and the finance-lease ExtensibleList line references (§7 rule 4).
+// dei:TradingSymbol and dei:Security12bTitle (§6), and the finance-lease
+// ExtensibleList line references (§7 rule 4).
 // companyfacts has no equivalent, so these only ever come from the filing.
 export interface ReportedTextFact {
   concept: string;
@@ -119,6 +120,7 @@ export type WarningCode =
   | "W_DEBT_TOTAL_TAG_DIFFERS" // §7 rule 6
   | "W_LEASE_LINE_EXCLUDED" // §7 rule 2: debt-tagged lease-only line left out
   | "W_RESTRICTED_CASH_INCLUDED" // §8
+  | "W_INVESTMENT_LINE_NOT_COUNTED" // §8 (0.5.4): current investment line not counted
   | "W_SHARES_AFTER_BALANCE_SHEET" // §6: cover date after the balance sheet (info)
   | "W_UNLISTED_CLASS_PRICED_AS_LISTED" // §6 (0.5.1): unlisted class at the listed price
   | "W_TICKER_NOT_IN_SEC_LIST" // §6: cover symbol SEC doesn't list for the CIK
@@ -131,6 +133,7 @@ export type WarningCode =
   | "W_DIGITAL_ASSETS_NOT_IN_EV" // §13C: digital assets > 5% of market cap
   | "W_EBITDA_INCLUDES_CRYPTO_REMEASUREMENT" // §13C: ASU 2023-08 gains/losses in EBITDA
   | "W_NO_PREFERRED_LINE" // §13D: no preferred line, nothing subtracted (info)
+  | "W_INCOME_TO_COMMON_GAP" // §13D (0.5.4): income to common < net income, no preferred seen
   | "W_NO_INTANGIBLE_LINE" // §13D (0.5.3): nothing deducted for TCE
   | "W_INTANGIBLES_INCLUDE_SERVICING"; // §13D: deducted line also holds servicing rights
 
@@ -174,7 +177,9 @@ export interface MetricUnsupportedReason {
     | "NO_PARENT_EQUITY_LINE" // §13D: no StockholdersEquity face line
     | "UNRECOGNIZED_INTANGIBLE_LINE" // §13D
     | "INTANGIBLE_SUBTOTAL_ON_FACE" // §13D (0.5.2)
-    | "PREFERRED_NOT_ON_FACE" // §13D (0.5.3)
+    | "PREFERRED_NOT_ON_FACE" // §13D (0.5.3, evidence rule 0.5.4)
+    | "PREFERRED_POSITION_UNKNOWN" // §13D (0.5.4): can't tell if preferred is in equity
+    | "INTANGIBLES_NOT_ON_FACE" // §13D (0.5.4): reported goodwill/intangibles not deducted
     | "NOT_APPLICABLE"; // §13B: a column another kind has no value for
   message: string;
 }
