@@ -583,7 +583,7 @@ function PriceInputs({
             placeholder="Needs price"
             value={inputs[t] ?? ""}
             onChange={(e) => onInput(t, e.target.value)}
-            className={`w-20 rounded-sm border px-1.5 py-0.5 text-right tabular-nums ${
+            className={`w-24 rounded-sm border px-1.5 py-0.5 text-right tabular-nums ${
               errors[t]
                 ? "border-error bg-background"
                 : !inputs[t]?.trim()
