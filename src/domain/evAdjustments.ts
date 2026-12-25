@@ -5,6 +5,7 @@
 
 import {
   faceUnavailableWarning,
+  withTagConflictGuard,
   isNonMonetaryLine,
   lineValue,
   resolveLines,
@@ -12,7 +13,6 @@ import {
   type BalanceSheetInput,
   type BalanceSheetItem,
 } from "./balanceSheet";
-import { selectFact } from "./factSelection";
 import {
   CONCEPTS,
   DIVIDENDS_PAYABLE_LABEL,
@@ -26,6 +26,7 @@ import type {
   FaceLine,
   FaceLineProvenance,
   MetricUnsupportedReason,
+  MetricWarning,
   ReportedFinancialFact,
 } from "./types";
 
@@ -51,7 +52,12 @@ export const computePreferred = (input: BalanceSheetInput) =>
 export const computeNci = (input: BalanceSheetInput) => compute(input, NCI);
 
 function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
-  if (input.face.kind === "unavailable") return fromTags(input, kind);
+  if (input.face.kind === "unavailable") {
+    const warning = faceUnavailableWarning(input.face.reason);
+    return withTagConflictGuard(input, warning, (at) =>
+      fromTags(input, kind, warning, at),
+    );
+  }
 
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
   const counted = new Set<string>();
@@ -150,15 +156,18 @@ function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
   };
 }
 
-function fromTags(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
-  if (input.face.kind !== "unavailable") throw new RangeError("face present");
-  const warning = faceUnavailableWarning(input.face.reason);
+function fromTags(
+  input: BalanceSheetInput,
+  kind: Kind,
+  warning: MetricWarning,
+  at: (concept: string) => ReportedFinancialFact | undefined,
+): BalanceSheetItem {
   const used: ReportedFinancialFact[] = [];
   // §9 fallback: the tags named in the methodology (PreferredStockValue; MinorityInterest,
   // RedeemableNoncontrollingInterestEquityCarryingAmount).
   for (const concept of CONCEPTS.notInEv.filter((c) => kind.concepts.has(c))) {
-    const sel = selectFact(input.facts, concept, { end: input.date });
-    if (sel.kind === "found") used.push(sel.fact);
+    const f = at(concept);
+    if (f) used.push(f);
   }
   const lines: FaceLineProvenance[] = used.map((f) => ({
     order: null,

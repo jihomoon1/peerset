@@ -24,6 +24,23 @@ export function inFinancialSicRange(sic: string): boolean {
   return n >= EXCLUDED_SIC_RANGE.min && n <= EXCLUDED_SIC_RANGE.max;
 }
 
+// Same-day facts that disagree (§1 rule 6): never read as "not reported".
+class FactConflict extends Error {
+  constructor(readonly concept: string) {
+    super(concept);
+  }
+}
+
+function at(
+  facts: readonly ReportedFinancialFact[],
+  concept: string,
+  date: string,
+): ReportedFinancialFact | undefined {
+  const sel = selectFact(facts, concept, { end: date }, "USD");
+  if (sel.kind === "conflict") throw new FactConflict(concept);
+  return sel.kind === "found" ? sel.fact : undefined;
+}
+
 // The first of the concepts with a consolidated fact above 0 at the date, if any.
 function positiveAt(
   facts: readonly ReportedFinancialFact[],
@@ -31,8 +48,8 @@ function positiveAt(
   date: string,
 ): ReportedFinancialFact | undefined {
   for (const concept of concepts) {
-    const sel = selectFact(facts, concept, { end: date });
-    if (sel.kind === "found" && sel.fact.value > 0) return sel.fact;
+    const f = at(facts, concept, date);
+    if (f && f.value > 0) return f;
   }
   return undefined;
 }
@@ -46,9 +63,8 @@ function largestAt(
 ): ReportedFinancialFact | undefined {
   let best: ReportedFinancialFact | undefined;
   for (const concept of concepts) {
-    const sel = selectFact(facts, concept, { end: date });
-    if (sel.kind === "found" && sel.fact.value > 0)
-      if (!best || sel.fact.value > best.value) best = sel.fact;
+    const f = at(facts, concept, date);
+    if (f && f.value > 0 && (!best || f.value > best.value)) best = f;
   }
   return best;
 }
@@ -64,7 +80,35 @@ export function classifyIssuer(input: {
   facts: readonly ReportedFinancialFact[];
   balanceSheetDate: string;
 }): IssuerKindResult {
+  // §13B (0.5.4 review): without a four-digit SIC the kind can't be decided.
+  if (!/^\d{4}$/.test(input.sic.trim()))
+    return {
+      kind: null,
+      reason: {
+        code: "FINANCIAL_SIC",
+        message: `SEC reports no usable SIC code for this company${input.sic.trim() ? ` ('${input.sic}')` : ""}, so PeerSet can't tell whether it is an operating company, a bank or a digital-asset company`,
+      },
+    };
   if (!inFinancialSicRange(input.sic)) return { kind: "operating" };
+  try {
+    return classifyFinancial(input);
+  } catch (e) {
+    if (!(e instanceof FactConflict)) throw e;
+    return {
+      kind: null,
+      reason: {
+        code: "FINANCIAL_SIC",
+        message: `Financial company (SIC ${input.sic}): the filing and companyfacts report different values for ${e.concept} at ${input.balanceSheetDate}, so its kind can't be decided`,
+      },
+    };
+  }
+}
+
+function classifyFinancial(input: {
+  sic: string;
+  facts: readonly ReportedFinancialFact[];
+  balanceSheetDate: string;
+}): IssuerKindResult {
   const date = input.balanceSheetDate;
   const deposits = largestAt(input.facts, CONCEPTS.bankDeposits, date);
   const crypto = largestAt(input.facts, CONCEPTS.cryptoFairValue, date);
@@ -81,7 +125,7 @@ export function classifyIssuer(input: {
   const assets = positiveAt(input.facts, CONCEPTS.totalAssets, date);
   if (!assets)
     return unsupported(
-      `a materiality check: it reports ${deposits ? "bank deposits" : "digital assets"} but no total assets (us-gaap:Assets) at ${date}`,
+      `total assets (us-gaap:Assets) at ${date} to check that its ${deposits ? "bank deposits" : "digital assets"} are material`,
     );
   const share = (f: ReportedFinancialFact) => f.value / assets.value;
   // A deposit-taking company that also holds crypto is a bank.

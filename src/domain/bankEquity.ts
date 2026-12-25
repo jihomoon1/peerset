@@ -39,6 +39,7 @@ const unsupported = (
     | "INTANGIBLES_NOT_ON_FACE"
     | "UNRECOGNIZED_INTANGIBLE_LINE"
     | "INTANGIBLE_SUBTOTAL_ON_FACE"
+    | "SOURCE_CONFLICT"
     | "INPUT_UNSUPPORTED",
   message: string,
   warnings: MetricWarning[] = [],
@@ -155,6 +156,12 @@ export function computeCommonEquity(
   // Preferred stock shown anywhere on the face (even outside equity) explains it.
   const visible = classified.reduce((s, l) => s + l.fact!.value, 0);
   const evidence = preferredEvidence(input);
+  if (evidence.conflict)
+    return {
+      metric: unsupported("SOURCE_CONFLICT", evidence.conflict, warnings),
+      lines,
+      method: "face",
+    };
   if (visible === 0 && evidence.text)
     return {
       metric: unsupported(
@@ -302,7 +309,7 @@ export function computeTangibleCommonEquity(
   const hidden = hiddenIntangibles(input, deductedRows);
   if (hidden)
     return {
-      metric: unsupported("INTANGIBLES_NOT_ON_FACE", hidden, warnings),
+      metric: unsupported(hidden.code, hidden.message, warnings),
       lines,
       method: "face",
     };
@@ -363,23 +370,33 @@ export function computeRotce(netIncomeToCommon: Metric, tce: Metric): Metric {
 }
 
 // §13D (0.5.4): preferred dividends for a period ending on the balance-sheet date (the
-// largest, usually year to date) and preferred shares outstanding at that date.
+// largest, usually year to date) and preferred shares outstanding at that date. Facts
+// tagged per series or component (any dimension) count as evidence too: banks often
+// tag preferred only that way. A disagreement between same-day consolidated facts is
+// reported, never read as "none".
 function preferredEvidence(input: BalanceSheetInput): {
   dividends: number;
   text: string | null;
+  conflict: string | null;
 } {
+  const periodic = input.facts.filter((f) => PERIODIC_FORMS.has(f.filing.form));
   let dividends = 0;
+  let conflict: string | null = null;
+  const conflictMessage = (concept: string) =>
+    `the filing and companyfacts report different values for ${concept} at ${input.date}, so PeerSet can't check for preferred stock`;
   for (const concept of CONCEPTS.preferredDividends) {
+    const facts = periodic.filter(
+      (f) =>
+        f.concept === concept &&
+        f.unit === "USD" &&
+        f.period.kind === "duration" &&
+        f.period.end === input.date,
+    );
+    for (const f of facts)
+      if (Object.keys(f.dimensions).length > 0 && f.value > dividends)
+        dividends = f.value;
     const starts = new Set(
-      input.facts
-        .filter(
-          (f) =>
-            f.concept === concept &&
-            f.period.kind === "duration" &&
-            f.period.end === input.date &&
-            PERIODIC_FORMS.has(f.filing.form),
-        )
-        .map((f) => f.period.start),
+      facts.map((f) => (f.period.kind === "duration" ? f.period.start : "")),
     );
     for (const start of starts) {
       const sel = selectFact(
@@ -388,42 +405,67 @@ function preferredEvidence(input: BalanceSheetInput): {
         { start, end: input.date },
         "USD",
       );
+      if (sel.kind === "conflict") conflict ??= conflictMessage(concept);
       if (sel.kind === "found" && sel.fact.value > dividends)
         dividends = sel.fact.value;
     }
   }
+  const sharesConcept = CONCEPTS.preferredShares[0];
   const sel = selectFact(
     input.facts,
-    CONCEPTS.preferredShares[0],
+    sharesConcept,
     { end: input.date },
     "shares",
   );
-  const shares = sel.kind === "found" ? sel.fact.value : 0;
+  if (sel.kind === "conflict") conflict ??= conflictMessage(sharesConcept);
+  const consolidatedShares = sel.kind === "found" ? sel.fact.value : 0;
+  const seriesShares = periodic.some(
+    (f) =>
+      f.concept === sharesConcept &&
+      f.unit === "shares" &&
+      f.period.kind === "instant" &&
+      f.period.end === input.date &&
+      Object.keys(f.dimensions).length > 0 &&
+      f.value > 0,
+  );
   const parts = [
     dividends > 0
       ? `preferred dividends of ${millions(dividends)} for a period ending ${input.date}`
       : null,
-    shares > 0
-      ? `${shares.toLocaleString("en-US")} preferred shares outstanding at ${input.date}`
-      : null,
+    consolidatedShares > 0
+      ? `${consolidatedShares.toLocaleString("en-US")} preferred shares outstanding at ${input.date}`
+      : seriesShares
+        ? `preferred shares outstanding at ${input.date}, tagged by series`
+        : null,
   ].filter((x) => x !== null);
-  return { dividends, text: parts.length ? parts.join("; ") : null };
+  return { dividends, text: parts.length ? parts.join("; ") : null, conflict };
 }
 
-// §13D (0.5.4): the message when reported goodwill or intangibles exceed what the
+// §13D (0.5.4): Unsupported when reported goodwill or intangibles exceed what the
 // deducted face lines cover by more than INTANGIBLE_EVIDENCE_TOLERANCE of the
-// reported amount; null when they are covered or none is reported.
+// reported amount, or when same-day facts disagree; null when covered or none is
+// reported.
 function hiddenIntangibles(
   input: BalanceSheetInput,
   deducted: readonly { concept: string; value: number }[],
-): string | null {
+): {
+  code: "INTANGIBLES_NOT_ON_FACE" | "SOURCE_CONFLICT";
+  message: string;
+} | null {
+  const conflicts: string[] = [];
   const at = (concept: string) => {
     const sel = selectFact(input.facts, concept, { end: input.date }, "USD");
+    if (sel.kind === "conflict") conflicts.push(concept);
     return sel.kind === "found" ? sel.fact.value : 0;
   };
   const [exclGoodwill, finite, indefinite, other] =
     CONCEPTS.intangiblesExcludingGoodwill.map(at);
   const goodwill = at(CONCEPTS.goodwill[0]);
+  if (conflicts.length > 0)
+    return {
+      code: "SOURCE_CONFLICT",
+      message: `the filing and companyfacts report different values for ${conflicts.join(", ")} at ${input.date}, so PeerSet can't check that goodwill and intangibles are deducted`,
+    };
   // Finite- and indefinite-lived intangibles are disjoint parts of the total.
   const intangibles = Math.max(exclGoodwill, finite + indefinite, other);
   const sum = (pred: (c: string) => boolean) =>
@@ -436,19 +478,21 @@ function hiddenIntangibles(
   const exceeds = (reported: number, covered: number) =>
     reported > 0 &&
     reported - covered > INTANGIBLE_EVIDENCE_TOLERANCE * reported;
-  const message = (what: string, reported: number, covered: number) =>
-    `the filing reports ${what} of ${millions(reported)} at ${input.date}, but the balance-sheet lines deduct ${millions(covered)}: the rest sits inside another line, so TCE would be overstated`;
+  const hidden = (what: string, reported: number, covered: number) => ({
+    code: "INTANGIBLES_NOT_ON_FACE" as const,
+    message: `the filing reports ${what} of ${millions(reported)} at ${input.date}, but the balance-sheet lines deduct ${millions(covered)}: the rest sits inside another line, so TCE would be overstated`,
+  });
   if (combined > 0) {
     const reported = goodwill + intangibles;
     const covered = combined + goodwillLines + intangibleLines;
     return exceeds(reported, covered)
-      ? message("goodwill and intangible assets", reported, covered)
+      ? hidden("goodwill and intangible assets", reported, covered)
       : null;
   }
   if (exceeds(goodwill, goodwillLines))
-    return message("goodwill", goodwill, goodwillLines);
+    return hidden("goodwill", goodwill, goodwillLines);
   if (exceeds(intangibles, intangibleLines))
-    return message(
+    return hidden(
       "intangible assets other than goodwill",
       intangibles,
       intangibleLines,

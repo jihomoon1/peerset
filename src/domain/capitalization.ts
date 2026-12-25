@@ -134,12 +134,18 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
       const key = dimsKey(t.dimensions);
       titles.set(key, [...(titles.get(key) ?? []), t.value]);
     }
-  const symbols = input.textFacts.filter((t) => {
-    if (t.concept !== SYMBOL || t.filing.accession !== latest.accession)
-      return false;
+  const coverSymbols = input.textFacts.filter(
+    (t) => t.concept === SYMBOL && t.filing.accession === latest.accession,
+  );
+  const titleOf = (t: ReportedTextFact) => {
     const own = titles.get(dimsKey(t.dimensions)) ?? [];
-    return own.length !== 1 || securityKindOfTitle(own[0]) !== "other";
-  });
+    return own.length === 1 ? own[0] : undefined;
+  };
+  const notCommon = (t: ReportedTextFact) => {
+    const own = titleOf(t);
+    return own !== undefined && securityKindOfTitle(own) === "other";
+  };
+  const symbols = coverSymbols.filter((t) => !notCommon(t));
   const listingOf = (symbol: string) =>
     input.listings.find(
       (l) => normalizeSymbol(l.ticker) === normalizeSymbol(symbol),
@@ -174,6 +180,22 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
 
   if (perClass.length > 0) {
     coverClassCount = perClass.length;
+    // §6 (0.5.4 review): a class with a share count whose own symbol's title says it
+    // isn't common stock contradicts itself: never priced at another class's ticker.
+    for (const { classMember } of perClass) {
+      const dropped = coverSymbols.find(
+        (t) =>
+          t.dimensions[CLASS_OF_STOCK_AXIS] === classMember && notCommon(t),
+      );
+      if (
+        dropped &&
+        !symbols.some((t) => t.dimensions[CLASS_OF_STOCK_AXIS] === classMember)
+      )
+        blocker ??= unsupported(
+          "SHARE_CLASS_MISMATCH",
+          `${classMember} has a cover share count, but its cover symbol ${dropped.value.trim()} is titled '${titleOf(dropped)}', which is not common stock`,
+        );
+    }
     for (const { classMember, selection } of perClass)
       pairs.push({
         member: classMember,

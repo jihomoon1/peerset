@@ -357,6 +357,14 @@ export const FACE = {
     "AvailableForSaleSecurities",
     "MarketableSecurities",
   ),
+  // §8 (0.5.4): totals that hold Cash and CashEquivalentsAtCarryingValue; next to
+  // either part (or to each other) on the face, cash would be counted twice.
+  cashTotals: usGaap(
+    "CashAndCashEquivalentsAtCarryingValue",
+    "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+    "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+  ),
+  cashParts: usGaap("Cash", "CashEquivalentsAtCarryingValue"),
   // §8: count, with W_RESTRICTED_CASH_INCLUDED.
   cashIncludingRestricted: usGaap(
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -421,7 +429,10 @@ export const SERVICING_LABEL = /servicing/i;
 // §9 (0.5.0, narrowed in 0.5.4): look-alike lines that never block preferred stock or
 // NCI: share counts and per-share amounts (decided by the fact's unit, see
 // FACE_LINE_UNITS) and dividends payable, a liability (by label).
-export const DIVIDENDS_PAYABLE_LABEL = /dividends? payable/i;
+// §9 (0.5.4): a dividends-payable line; a label that joins it to something else
+// ("Preferred stock, including dividends payable") is not exempt.
+export const DIVIDENDS_PAYABLE_LABEL =
+  /^(?!.*\b(?:including|and|plus|with)\b).*dividends? payable/i;
 // §13D (0.5.4): a preferred line whose label says it sits outside permanent equity.
 export const OUTSIDE_EQUITY_LABEL = /redeemable|temporary equity|mezzanine/i;
 export const LIABILITIES_TOTAL = "us-gaap:Liabilities";

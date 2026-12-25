@@ -167,6 +167,8 @@ export interface MetricUnsupportedReason {
     | "UNRECOGNIZED_DEBT_LINE" // §7 rule 3
     | "DEBT_SUBTOTAL_ON_FACE" // §7 rule 3
     | "UNRECOGNIZED_CASH_LINE" // §8
+    | "CASH_SUBTOTAL_ON_FACE" // §8 (0.5.4): a cash total next to its parts
+    | "DIGITAL_ASSET_SUBTOTAL_ON_FACE" // §13C (0.5.4): a crypto total next to its parts
     | "UNRECOGNIZED_EQUITY_LINE" // §9: preferred/NCI-looking line not classified
     | "FACE_VALUE_WITHOUT_FACT" // §7 rule 5
     | "UNLISTED_SHARE_CLASS" // §6: a class with no listed ticker

@@ -4,6 +4,7 @@
 
 import {
   faceUnavailableWarning,
+  withTagConflictGuard,
   millions,
   resolveLines,
   sideOf,
@@ -11,7 +12,6 @@ import {
   type BalanceSheetInput,
   type BalanceSheetItem,
 } from "./balanceSheet";
-import { selectFact } from "./factSelection";
 import {
   CASH_LIKE_LABEL,
   CONCEPTS,
@@ -40,8 +40,12 @@ const restrictedWarning = (what: string): MetricWarning => ({
 });
 
 export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
-  if (input.face.kind === "unavailable")
-    return cashFromTags(input, faceUnavailableWarning(input.face.reason));
+  if (input.face.kind === "unavailable") {
+    const warning = faceUnavailableWarning(input.face.reason);
+    return withTagConflictGuard(input, warning, (at) =>
+      cashFromTags(input, warning, at),
+    );
+  }
 
   const { isAssetSide } = sideOf(input.face.lines);
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
@@ -149,6 +153,26 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
 
   const { lines, unsupported: valueProblem } = resolveLines(candidates, input);
   unsupported ??= valueProblem;
+  // §8 (0.5.4): a cash total next to its parts would count cash twice.
+  const totalRows = new Set(
+    candidates.filter((c) => c.line.total).map((c) => c.line.order),
+  );
+  const summed = lines.filter((l) => l.included && l.value);
+  const totals = summed.filter((l) => FACE.cashTotals.has(l.concept));
+  const overlap =
+    summed.length > 1 &&
+    summed.some((l) => l.order !== null && totalRows.has(l.order))
+      ? summed.find((l) => l.order !== null && totalRows.has(l.order))
+      : totals.length > 1 ||
+          (totals.length === 1 &&
+            summed.some((l) => FACE.cashParts.has(l.concept)))
+        ? totals[0]
+        : undefined;
+  if (overlap)
+    unsupported ??= {
+      code: "CASH_SUBTOTAL_ON_FACE",
+      message: `'${overlap.label}' (${overlap.concept}) is a total of other cash lines on the balance sheet: adding them would count cash twice`,
+    };
   for (const l of lines)
     if (l.order !== null && investmentRows.has(l.order) && l.value)
       warnings.push({
@@ -195,11 +219,8 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
 function cashFromTags(
   input: BalanceSheetInput,
   faceWarning: MetricWarning,
+  at: (concept: string) => ReportedFinancialFact | undefined,
 ): BalanceSheetItem {
-  const at = (concept: string): ReportedFinancialFact | undefined => {
-    const sel = selectFact(input.facts, concept, { end: input.date });
-    return sel.kind === "found" ? sel.fact : undefined;
-  };
   const used: ReportedFinancialFact[] = [];
   const warnings = [faceWarning];
 

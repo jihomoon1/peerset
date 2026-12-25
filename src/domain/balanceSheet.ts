@@ -169,3 +169,35 @@ export function resolveLines(
   }
   return { lines, unsupported };
 }
+
+// §1 rule 6 (0.5.4 review): the tag fallbacks (§7.F, §8.F, §9) read facts with `at`.
+// A disagreement between same-day facts makes the item Unsupported; it is never read
+// as "no tag", which would silently drop it from a sum.
+export function withTagConflictGuard(
+  input: BalanceSheetInput,
+  warning: MetricWarning,
+  compute: (
+    at: (concept: string) => ReportedFinancialFact | undefined,
+  ) => BalanceSheetItem,
+): BalanceSheetItem {
+  const conflicts: string[] = [];
+  const at = (concept: string) => {
+    const sel = selectFact(input.facts, concept, { end: input.date }, "USD");
+    if (sel.kind === "conflict") conflicts.push(concept);
+    return sel.kind === "found" ? sel.fact : undefined;
+  };
+  const item = compute(at);
+  if (conflicts.length === 0) return item;
+  return {
+    metric: {
+      status: "unsupported",
+      reason: {
+        code: "SOURCE_CONFLICT",
+        message: `the filing and companyfacts report different values for ${[...new Set(conflicts)].join(", ")} at ${input.date}: the tag rules can't use them`,
+      },
+      warnings: [warning],
+    },
+    lines: item.lines,
+    method: "tags",
+  };
+}

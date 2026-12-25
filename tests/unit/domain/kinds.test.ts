@@ -194,7 +194,7 @@ describe("issuer kind materiality (§13B, 0.5.4)", () => {
   it("is unsupported when total assets are missing, so materiality can't be checked", () => {
     const r = kind([at("us-gaap:Deposits", 80_000 * M)]);
     expect(r.kind).toBeNull();
-    if (r.kind === null) expect(r.reason.message).toContain("no total assets");
+    if (r.kind === null) expect(r.reason.message).toContain("without total assets (us-gaap:Assets)");
   });
 });
 
