@@ -128,7 +128,7 @@ export function ProvenanceDrawer({
                     href={x.filing.indexUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-accent underline underline-offset-2"
+                    className="link"
                   >
                     {x.filing.accession}
                   </a>

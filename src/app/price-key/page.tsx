@@ -14,8 +14,7 @@ export const metadata: Metadata = {
     "How to get a free Alpha Vantage key and use it to fill share prices in PeerSet.",
 };
 
-const LINK =
-  "text-accent underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
+const LINK = "link";
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -126,7 +125,8 @@ const FACTS: [string, ReactNode][] = [
 ];
 
 const WRAP = "mx-auto w-full max-w-[1600px] px-4 sm:px-8";
-const H2 = "font-display text-4xl font-medium tracking-[-0.01em] sm:text-5xl";
+const H2 =
+  "font-display text-3xl font-semibold tracking-[-0.02em] sm:text-[2.5rem] sm:leading-tight";
 const SPLIT = `${WRAP} grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-16`;
 
 export default function PriceKeyGuide() {
@@ -138,11 +138,11 @@ export default function PriceKeyGuide() {
       >
         <h1
           id="guide-heading"
-          className="font-display max-w-4xl text-5xl leading-[1.05] font-bold tracking-[-0.02em] sm:text-7xl"
+          className="max-w-4xl font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-[4.25rem]"
         >
           Get a free key to fill prices
         </h1>
-        <p className="max-w-2xl text-lg leading-snug">
+        <p className="max-w-2xl text-lg leading-snug text-muted">
           PeerSet reads financials from SEC filings, but filings don&apos;t
           carry share prices. You can type prices yourself, or get a free key
           from Alpha Vantage and let your browser fill them in.
@@ -151,7 +151,7 @@ export default function PriceKeyGuide() {
           href={ALPHA_VANTAGE_KEY_URL}
           target="_blank"
           rel="noreferrer"
-          className="bg-accent px-6 py-2.5 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
         >
           Get a key from Alpha Vantage
         </a>
@@ -166,11 +166,11 @@ export default function PriceKeyGuide() {
             {STEPS.map((step, i) => (
               <li
                 key={step.title}
-                className="flex gap-6 border-t border-foreground py-4"
+                className="flex gap-5 border-t border-rule py-5 first:border-t-0 first:pt-0"
               >
                 <span
                   aria-hidden="true"
-                  className="font-display text-2xl leading-none font-medium tabular-nums"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rule-strong font-display text-sm font-semibold tabular-nums"
                 >
                   {i + 1}
                 </span>
@@ -196,7 +196,7 @@ export default function PriceKeyGuide() {
           {FACTS.map(([title, body]) => (
             <li
               key={title}
-              className="grid grid-cols-1 gap-1 border-t border-foreground py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-6"
+              className="grid grid-cols-1 gap-1 border-t border-rule py-4 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-6"
             >
               <h3 className="text-[15px] font-semibold">{title}</h3>
               <p className="text-[15px] leading-snug">{body}</p>
@@ -205,7 +205,10 @@ export default function PriceKeyGuide() {
         </ul>
       </section>
 
-      <section aria-labelledby="nokey-heading" className="bg-surface">
+      <section
+        aria-labelledby="nokey-heading"
+        className="border-t border-rule bg-background"
+      >
         <div className={SPLIT}>
           <h2 id="nokey-heading" className={H2}>
             Without a key

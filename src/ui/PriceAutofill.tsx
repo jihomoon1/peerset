@@ -59,12 +59,14 @@ export function PriceAutofill({
   disabledReason,
   onQuote,
   onDone,
+  onStatus,
 }: {
   tickers: readonly string[]; // every listed class of the target and loaded peers
   inputs: Record<string, string>;
   disabledReason: string | null; // e.g. while peers are still loading
   onQuote: (q: QuoteSnapshot) => void; // one filled price, as it arrives
   onDone: (quotes: QuoteSnapshot[]) => void;
+  onStatus?: (text: string) => void; // progress and summary, for the price bar
 }) {
   const id = useId();
   // A remembered key is read from storage on the client only (the server snapshot is
@@ -85,6 +87,8 @@ export function PriceAutofill({
   const [progress, setProgress] = useState("");
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  const status = running ? progress || "Starting…" : summary;
+  useEffect(() => onStatus?.(status), [status, onStatus]);
 
   const unique = [...new Set(tickers)];
   const targets = unique.filter((t) => overwrite || !inputs[t]?.trim());
@@ -161,16 +165,16 @@ export function PriceAutofill({
   return (
     <section
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-2 rounded-sm border border-rule px-3 py-3 text-[13px]"
+      className="flex flex-col gap-2.5 rounded-md border border-rule bg-canvas px-4 py-3 text-[13px]"
     >
-      <h3 id={`${id}-h`} className="text-[13px] font-semibold">
+      <h3 id={`${id}-h`} className="font-display text-[15px] font-semibold">
         Price autofill
       </h3>
       <ol className="list-decimal space-y-1 pl-4">
         <li>
           <a
             href="https://www.alphavantage.co/support/#api-key"
-            className="font-semibold text-accent underline underline-offset-2"
+            className="link font-semibold"
             target="_blank"
             rel="noreferrer"
           >
@@ -185,10 +189,7 @@ export function PriceAutofill({
       <p className="text-muted">
         Your key stays in your browser; PeerSet never sees it. Free keys allow
         25 requests a day.{" "}
-        <Link
-          href={PRICE_KEY_GUIDE_PATH}
-          className="text-accent underline underline-offset-2"
-        >
+        <Link href={PRICE_KEY_GUIDE_PATH} className="link">
           Step-by-step guide
         </Link>
       </p>
@@ -206,7 +207,7 @@ export function PriceAutofill({
               if (remember)
                 rememberKey(browserStorage(), e.target.value.trim());
             }}
-            className="w-56 rounded-sm border border-rule bg-background px-2 py-1 font-mono"
+            className="field w-56 font-mono"
           />
         </label>
         <label className="flex items-center gap-1.5">
@@ -222,11 +223,7 @@ export function PriceAutofill({
           />
           Remember on this device
         </label>
-        <button
-          type="button"
-          onClick={forget}
-          className="rounded-sm border border-rule px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
+        <button type="button" onClick={forget} className="btn">
           Forget key
         </button>
       </div>
@@ -236,7 +233,7 @@ export function PriceAutofill({
           onClick={fill}
           disabled={blocked !== null || running}
           aria-describedby={blocked ? `${id}-why` : undefined}
-          className="rounded-sm bg-accent px-3 py-1 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-primary"
         >
           {running ? "Filling prices…" : "Fill prices"}
         </button>

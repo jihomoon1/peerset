@@ -37,7 +37,7 @@ export function AsOfStrip({
   return (
     <section
       aria-label="As of"
-      className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-1 border-y border-rule bg-surface px-3 py-2 text-[13px]"
+      className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-y border-rule bg-background px-4 py-2 text-[13px] sm:mx-0 sm:rounded-lg sm:border sm:px-4"
     >
       <span>
         <span className="text-muted">Prices as of </span>
@@ -62,7 +62,7 @@ export function AsOfStrip({
               ({filing.form} filed {formatDate(filing.filedDate)},{" "}
               <a
                 href={filing.indexUrl}
-                className="text-accent underline underline-offset-2"
+                className="link"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -96,7 +96,7 @@ export function AsOfStrip({
           Prices:{" "}
           <a
             href="https://www.alphavantage.co"
-            className="text-accent underline underline-offset-2"
+            className="link"
             target="_blank"
             rel="noreferrer"
           >
@@ -110,7 +110,7 @@ export function AsOfStrip({
           Price data provided by{" "}
           <a
             href="https://www.alphavantage.co"
-            className="text-accent underline underline-offset-2"
+            className="link"
             target="_blank"
             rel="noreferrer"
           >

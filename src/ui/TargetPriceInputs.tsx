@@ -29,7 +29,7 @@ export function TargetPriceInputs({
 
   return (
     <form
-      className="flex flex-wrap items-start gap-x-6 gap-y-3"
+      className="flex flex-wrap items-start gap-x-6 gap-y-2"
       onSubmit={(e) => e.preventDefault()}
     >
       {tickers.map((t) => (
@@ -47,10 +47,8 @@ export function TargetPriceInputs({
             aria-invalid={errors[t] ? true : undefined}
             aria-describedby={errors[t] ? `${inputId(t)}-error` : undefined}
             placeholder="Needs price"
-            className={`w-32 rounded-sm border px-2 py-1 tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${
-              !inputs[t]?.trim()
-                ? "border-warn bg-warn-bg"
-                : "border-rule bg-background"
+            className={`field w-32 text-right tabular-nums ${
+              !inputs[t]?.trim() ? "border-warn bg-warn-bg" : ""
             }`}
           />
           {errors[t] && (

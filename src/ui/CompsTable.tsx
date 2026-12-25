@@ -167,7 +167,8 @@ type Open =
   | { kind: "cell"; row: CompsRow; col: CompsColumn }
   | { kind: "stats"; col: StatColumn; stat: StatKey };
 
-const STICKY_COL = "sticky left-0 z-[1] max-w-56 min-w-44 border-r border-rule";
+const STICKY_COL =
+  "sticky left-0 z-[1] w-44 max-w-48 min-w-40 border-r border-rule";
 
 export function CompsTable({
   table,
@@ -207,10 +208,13 @@ export function CompsTable({
             direction: active === "ascending" ? "descending" : "ascending",
           })
         }
-        className="inline-flex items-center gap-1 rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+        className="inline rounded-sm text-right font-semibold hover:underline"
       >
         {label}
-        <span aria-hidden="true" className="text-muted">
+        <span
+          aria-hidden="true"
+          className={`ml-1 text-[10px] ${active ? "text-foreground" : "text-muted"}`}
+        >
           {active === "ascending" ? "▲" : active === "descending" ? "▼" : "↕"}
         </span>
       </button>
@@ -236,7 +240,7 @@ export function CompsTable({
         )}
         {row.lag && (
           <span
-            className="ml-1.5 border border-warn px-0.5 text-[10px] font-semibold text-warn uppercase"
+            className="ml-1.5 rounded-sm border border-warn px-1 text-[10px] font-semibold text-warn"
             title={row.lag.message}
           >
             <span aria-hidden="true">lag</span>
@@ -293,7 +297,7 @@ export function CompsTable({
                 aria-label={`${row.ticker} ${c.label}: ${d.kind === "nm" && d.note ? d.note : `${d.text}${d.note && d.kind !== "value" ? ` (${d.note})` : ""}`}. Show calculation`}
                 title={d.kind === "value" ? undefined : d.note}
                 onClick={(e) => openFrom(e, { kind: "cell", row, col: c.key })}
-                className={`relative rounded-sm px-1 hover:underline focus-visible:outline-2 focus-visible:outline-accent ${tone(d.kind)}`}
+                className={`relative rounded-sm px-1 hover:bg-accent-soft hover:underline ${tone(d.kind)}`}
               >
                 {content}
               </button>
@@ -311,7 +315,7 @@ export function CompsTable({
         scope="row"
         className={`${STICKY_COL} px-2 text-left ${
           row.role === "target"
-            ? "border-l-4 border-l-accent bg-target font-semibold"
+            ? "border-l-4 border-l-target-edge bg-target font-semibold"
             : "border-l-4 border-l-transparent bg-background font-normal group-hover:bg-surface"
         }`}
       >
@@ -320,7 +324,7 @@ export function CompsTable({
             {name}
           </span>
           {row.role === "target" && (
-            <span className="shrink-0 bg-accent px-1 text-[10px] font-bold tracking-wide text-background uppercase">
+            <span className="shrink-0 rounded-sm bg-foreground px-1.5 text-[11px] leading-4 font-semibold text-background">
               Target
             </span>
           )}
@@ -338,13 +342,19 @@ export function CompsTable({
       {companyCell(row)}
       <td className="px-2">{row.ticker}</td>
       {row.state === "loading" ? (
-        <td colSpan={columns.length + 1} className="px-2">
-          <span className="sr-only">Loading {row.ticker}</span>
-          <span
-            aria-hidden="true"
-            className="block h-3 w-full animate-pulse rounded-sm bg-surface"
-          />
-        </td>
+        <>
+          <td className="px-2 text-xs whitespace-nowrap">
+            Reading filings<span className="sr-only"> for {row.ticker}</span>…
+          </td>
+          {columns.map((c, i) => (
+            <td key={c.key} aria-hidden="true" className="px-2">
+              <span
+                className="skeleton ml-auto"
+                style={{ width: `${[64, 72, 58, 80, 66, 50][i % 6]}%` }}
+              />
+            </td>
+          ))}
+        </>
       ) : (
         <td colSpan={columns.length + 1} className="px-2 italic">
           {row.failure?.code === "UNSUPPORTED_ISSUER"
@@ -360,7 +370,7 @@ export function CompsTable({
     <tr
       key={row.ticker}
       className={`group h-8 border-b border-rule ${
-        row.role === "target" ? "bg-target font-semibold" : "hover:bg-surface"
+        row.role === "target" ? "marker font-semibold" : "hover:bg-surface"
       }`}
     >
       {companyCell(row)}
@@ -400,7 +410,7 @@ export function CompsTable({
               onClick={(e) =>
                 openFrom(e, { kind: "stats", col: c.key as StatColumn, stat })
               }
-              className={`rounded-sm px-1 hover:underline focus-visible:outline-2 focus-visible:outline-accent ${text === "—" ? "text-muted" : ""}`}
+              className={`rounded-sm px-1 hover:bg-accent-soft hover:underline ${text === "—" ? "text-muted" : ""}`}
             >
               {text}
             </button>
@@ -412,15 +422,15 @@ export function CompsTable({
 
   return (
     <div
-      className="relative max-h-[80vh] w-full overflow-auto border border-foreground"
+      className="sheet relative max-h-[80vh] w-full overflow-auto"
       aria-busy={busy ? true : undefined}
     >
-      <table className="w-full min-w-[1180px] border-collapse text-[13px] tabular-nums">
+      <table className="w-full min-w-[1040px] border-collapse text-[13px] tabular-nums">
         <caption className="sr-only">
           Trading comps: the target, then its peers, then statistics over peers
           only. Money columns in USD millions; multiples on LTM financials.
         </caption>
-        <thead className="band sticky top-0 z-[2] text-[11px] tracking-wide uppercase">
+        <thead className="band sticky top-0 z-[2] text-[12px]">
           <tr className="text-left">
             <th
               scope="col"
@@ -447,7 +457,7 @@ export function CompsTable({
               <th
                 key={c.key}
                 scope="col"
-                className="px-2 py-2 text-right whitespace-nowrap"
+                className="px-2 py-1.5 text-right align-bottom leading-tight"
                 aria-sort={ariaSort(c.key)}
               >
                 {sortButton(c.key, c.header)}
@@ -455,7 +465,7 @@ export function CompsTable({
                   href={`${METHODOLOGY_PATH}#${METHODOLOGY_ANCHORS[c.key]}`}
                   aria-label={`How ${c.label} is calculated`}
                   title={`How ${c.label} is calculated`}
-                  className="ml-0.5 inline-block px-1 font-normal text-muted underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+                  className="ml-0.5 inline-block rounded-sm px-1 font-normal text-muted underline hover:text-foreground"
                 >
                   ?
                 </a>
@@ -469,11 +479,11 @@ export function CompsTable({
             row.state === "loaded" ? dataRow(row) : statusRow(row),
           )}
         </tbody>
-        <tbody className="border-t-2 border-foreground bg-surface">
+        <tbody className="border-t-2 border-rule-strong bg-surface">
           <tr className="h-7 border-b border-rule">
             <th
               scope="row"
-              className={`${STICKY_COL} border-l-4 border-l-transparent bg-surface px-2 text-left text-[11px] font-bold tracking-wide uppercase`}
+              className={`${STICKY_COL} border-l-4 border-l-transparent bg-surface px-2 text-left text-[12px] font-semibold text-muted`}
             >
               Peer statistics
             </th>
@@ -573,12 +583,12 @@ function PriceInputs({
             placeholder="Needs price"
             value={inputs[t] ?? ""}
             onChange={(e) => onInput(t, e.target.value)}
-            className={`w-24 rounded-sm border px-1 py-0.5 text-right tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${
+            className={`w-20 rounded-sm border px-1.5 py-0.5 text-right tabular-nums ${
               errors[t]
-                ? "border-error"
+                ? "border-error bg-background"
                 : !inputs[t]?.trim()
-                  ? "border-warn bg-warn-bg"
-                  : "border-rule bg-background"
+                  ? "border-warn bg-warn-bg placeholder:text-warn"
+                  : "border-rule-strong bg-background"
             }`}
           />
         </span>
