@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, Inter_Tight } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_DESCRIPTION } from "@/lib/site";
 import { SiteFooter } from "@/ui/SiteFooter";
 import { SiteHeader } from "@/ui/SiteHeader";
 import "./globals.css";
 
-// Blueprint §6: Inter with tabular numerals; Inter Tight for headings. Both are
-// self-hosted by next/font at build time, so pages never fetch fonts.
-const inter = Inter({
-  variable: "--font-inter",
+// Blueprint §6: Geist for text and numbers (tabular figures in tables), Geist Mono
+// for tickers, XBRL concepts and accession numbers. Both are self-hosted by
+// next/font at build time, so pages never fetch fonts.
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a href="#content" className="skip-link">

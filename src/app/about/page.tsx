@@ -45,10 +45,10 @@ const LIMITS = [
   "U.S. SEC filers only, and prices are yours to enter or fill with your own key.",
 ];
 
-const WRAP = "mx-auto w-full max-w-[1600px] px-4 sm:px-8";
-const H2 =
-  "font-display text-3xl font-semibold tracking-[-0.02em] sm:text-[2.5rem] sm:leading-tight";
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-accent";
+// Each section: a hairline, the heading in a narrow left column, content on the right.
+const SECTION =
+  "region grid grid-cols-1 gap-x-12 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)]";
+const H2 = "section-bar";
 
 function Source({
   form,
@@ -60,34 +60,31 @@ function Source({
   url: string;
 }) {
   return (
-    <p className="text-xs text-muted">
+    <p className="text-[12px] text-muted">
       Balance sheet, {form}{" "}
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className={`text-foreground underline underline-offset-2 ${FOCUS}`}
-      >
+      <a href={url} target="_blank" rel="noreferrer" className="link font-mono">
         {accession}
       </a>
     </p>
   );
 }
 
-const CASE = "flex flex-col gap-4 rounded-lg border border-rule bg-surface p-5";
-const LEDGER = "w-full border-collapse text-[13px] tabular-nums";
+const CASE = "flex flex-col gap-3";
+const LEDGER = "w-full border-collapse border-t border-rule text-[13px]";
+const CASE_TITLE = "text-[14px] font-semibold";
+const CASE_TEXT = "max-w-xl text-[14px] leading-relaxed";
 const LINE = "border-b border-rule";
-const CELL = "py-2 pr-3 text-left font-normal";
-const NUM = "py-2 text-right whitespace-nowrap";
+const CELL = "py-1.5 pr-3 pl-2.5 text-left font-normal";
+const NUM = "py-1.5 pr-2.5 text-right whitespace-nowrap";
 
 function CarrierCase() {
   const c = ev.carrier;
   return (
     <article aria-labelledby="carrier-heading" className={CASE}>
-      <h3 id="carrier-heading" className="font-display text-2xl font-semibold">
+      <h3 id="carrier-heading" className={CASE_TITLE}>
         One company, two totals for debt
       </h3>
-      <p className="max-w-xl text-[15px] leading-snug">
+      <p className={CASE_TEXT}>
         {c.company}, {formatDate(c.date)}. The filing&apos;s own total-debt tag
         and the debt lines on its balance sheet disagree by{" "}
         {formatMillions(c.gap)} million.
@@ -107,8 +104,8 @@ function CarrierCase() {
               <td className={NUM}>{formatMillions(l.value)}</td>
             </tr>
           ))}
-          <tr className="border-t-2 border-rule-strong font-bold">
-            <th scope="row" className="py-2 pr-3 text-left">
+          <tr className="border-t border-b border-rule-strong font-semibold">
+            <th scope="row" className="py-1.5 pr-3 pl-2.5 text-left">
               = Balance sheet lines
             </th>
             <td className={NUM}>{formatMillions(c.faceTotal)}</td>
@@ -116,21 +113,21 @@ function CarrierCase() {
           <tr className={LINE}>
             <th scope="row" className={CELL}>
               − Total-debt tag{" "}
-              <span className="font-mono text-xs break-all text-muted">
+              <span className="font-mono text-[12px] font-normal break-all text-muted">
                 {c.tagConcept}
               </span>
             </th>
             <td className={NUM}>{formatMillions(c.tagValue)}</td>
           </tr>
-          <tr className="font-bold">
-            <th scope="row" className="py-2 pr-3 text-left">
+          <tr className="font-semibold">
+            <th scope="row" className="mark py-1.5 pr-3 pl-2.5 text-left">
               = Difference
             </th>
             <td className={NUM}>{formatMillions(c.gap)}</td>
           </tr>
         </tbody>
       </table>
-      <p className="max-w-xl text-[15px] leading-snug">
+      <p className={CASE_TEXT}>
         PeerSet builds debt from the lines the company presents, warns that the
         tag differs, and shows both numbers.
       </p>
@@ -143,10 +140,10 @@ function WatscoCase() {
   const w = ev.watsco;
   return (
     <article aria-labelledby="watsco-heading" className={CASE}>
-      <h3 id="watsco-heading" className="font-display text-2xl font-semibold">
+      <h3 id="watsco-heading" className={CASE_TITLE}>
         A debt tag on a line that is mostly leases
       </h3>
-      <p className="max-w-xl text-[15px] leading-snug">
+      <p className={CASE_TEXT}>
         {w.company}, {formatDate(w.date)}. A line labeled &ldquo;
         {w.excluded.label}&rdquo; carries a debt tag. Watsco shows no separate
         current operating-lease line, and its long-term leases are{" "}
@@ -162,7 +159,7 @@ function WatscoCase() {
           <tr className={LINE}>
             <th scope="row" className={CELL}>
               {w.excluded.label}{" "}
-              <span className="font-mono text-xs break-all text-muted">
+              <span className="font-mono text-[12px] font-normal break-all text-muted">
                 {w.excluded.concept}
               </span>
             </th>
@@ -174,21 +171,21 @@ function WatscoCase() {
             </th>
             <td className={NUM}>{formatMillions(w.counted.value)}</td>
           </tr>
-          <tr className="border-t-2 border-rule-strong">
+          <tr className="border-t border-b border-rule-strong">
             <th scope="row" className={CELL}>
               = Debt read by tag alone
             </th>
             <td className={NUM}>{formatMillions(w.byTagAlone)}</td>
           </tr>
-          <tr className="font-bold">
-            <th scope="row" className="py-2 pr-3 text-left">
+          <tr className="font-semibold">
+            <th scope="row" className="mark py-1.5 pr-3 pl-2.5 text-left">
               Total debt in PeerSet (finance leases only)
             </th>
             <td className={NUM}>{formatMillions(w.total)}</td>
           </tr>
         </tbody>
       </table>
-      <p className="max-w-xl text-[15px] leading-snug">
+      <p className={CASE_TEXT}>
         PeerSet leaves the lease line out because it may contain operating
         leases, and names the excluded line in a warning so you can decide for
         yourself.
@@ -200,28 +197,22 @@ function WatscoCase() {
 
 export default function About() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-14 px-4 pt-14 pb-20 sm:px-6 lg:pt-20">
       <section
         aria-labelledby="about-heading"
-        className={`${WRAP} grid grid-cols-1 items-center gap-12 py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:py-20`}
+        className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
-        <div className="flex flex-col items-start gap-6">
-          <h1
-            id="about-heading"
-            className="font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-[4.25rem]"
-          >
+        <div className="flex max-w-xl flex-col items-start gap-4">
+          <h1 id="about-heading" className="page-title">
             Comps you can check.
           </h1>
-          <p className="max-w-2xl text-lg leading-snug text-muted">
+          <p className="text-[14px] leading-relaxed text-muted">
             Building trading comps by hand means opening each peer&apos;s 10-K
             and 10-Q, rebuilding last-twelve-month numbers, and pulling debt,
             cash and share counts from every filing. PeerSet does that first
             pass from SEC filings and shows the calculation behind every cell.
           </p>
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
-          >
+          <Link href="/" className="btn btn-primary">
             Try a ticker
           </Link>
         </div>
@@ -229,14 +220,11 @@ export default function About() {
       </section>
 
       {WHY_I_BUILT.length > 0 && (
-        <section
-          aria-labelledby="why-heading"
-          className={`${WRAP} grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-16`}
-        >
+        <section aria-labelledby="why-heading" className={SECTION}>
           <h2 id="why-heading" className={H2}>
             Why I built this
           </h2>
-          <div className="flex flex-col gap-4 text-lg leading-snug">
+          <div className="flex max-w-2xl flex-col gap-4 text-[14px] leading-relaxed">
             {WHY_I_BUILT.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -244,75 +232,60 @@ export default function About() {
         </section>
       )}
 
-      <section aria-labelledby="matters-heading" className="band">
-        <div className={`${WRAP} flex flex-col gap-10 py-12 lg:py-16`}>
-          <div className="flex flex-col gap-4">
-            <h2 id="matters-heading" className={H2}>
-              Why the trail matters
-            </h2>
-            <p className="max-w-2xl text-lg leading-snug">
-              A number with no trail can be wrong without anyone noticing. Two
-              cases from filings PeerSet reads, in USD millions.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-            <CarrierCase />
-            <WatscoCase />
-          </div>
+      <section aria-labelledby="matters-heading" className={SECTION}>
+        <div className="flex flex-col gap-2">
+          <h2 id="matters-heading" className={H2}>
+            Why the trail matters
+          </h2>
+          <p className="text-[13px] leading-relaxed text-muted">
+            A number with no trail can be wrong without anyone noticing. Two
+            cases from filings PeerSet reads, in USD millions.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 xl:grid-cols-2">
+          <CarrierCase />
+          <WatscoCase />
         </div>
       </section>
 
-      <section
-        aria-labelledby="uses-heading"
-        className={`${WRAP} flex flex-col gap-8 py-12 lg:py-16`}
-      >
+      <section aria-labelledby="uses-heading" className={SECTION}>
         <h2 id="uses-heading" className={H2}>
           Who it&apos;s for
         </h2>
         <UseCaseCards />
       </section>
 
-      <section
-        aria-labelledby="value-heading"
-        className={`${WRAP} flex flex-col gap-8 pb-12 lg:pb-16`}
-      >
+      <section aria-labelledby="value-heading" className={SECTION}>
         <h2 id="value-heading" className={H2}>
-          What makes it different
+          How PeerSet handles numbers
         </h2>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-x-12 border-t border-rule sm:grid-cols-2">
           {VALUE.map(([title, body]) => (
-            <li
+            <div
               key={title}
-              className="flex flex-col gap-2 rounded-lg border border-rule bg-background p-5"
+              className="flex flex-col gap-1 border-b border-rule py-3"
             >
-              <h3 className="text-[15px] font-semibold">{title}</h3>
-              <p className="text-[15px] leading-snug">{body}</p>
+              <dt className="text-[14px] font-medium">{title}</dt>
+              <dd className="text-[13px] leading-relaxed text-muted">{body}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="limits-heading" className={SECTION}>
+        <h2 id="limits-heading" className={H2}>
+          What it doesn&apos;t do
+        </h2>
+        <ul className="flex max-w-2xl flex-col border-t border-rule">
+          {LIMITS.map((l) => (
+            <li
+              key={l}
+              className="border-b border-rule py-2.5 text-[14px] leading-relaxed"
+            >
+              {l}
             </li>
           ))}
         </ul>
-      </section>
-
-      <section
-        aria-labelledby="limits-heading"
-        className="border-t border-rule bg-background"
-      >
-        <div
-          className={`${WRAP} grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-16`}
-        >
-          <h2 id="limits-heading" className={H2}>
-            What it doesn&apos;t do
-          </h2>
-          <ul className="flex flex-col">
-            {LIMITS.map((l) => (
-              <li
-                key={l}
-                className="border-t border-rule py-3 text-[15px] leading-snug first:border-t-0 first:pt-0"
-              >
-                {l}
-              </li>
-            ))}
-          </ul>
-        </div>
       </section>
     </main>
   );

@@ -46,21 +46,18 @@ export function PricesBlock({
   return (
     <section
       aria-labelledby="prices-heading"
-      className="sheet flex flex-col text-[13px]"
+      className="flex flex-col border-b border-rule text-[13px]"
     >
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 px-4 py-3">
-        <div className="flex flex-col gap-0.5 self-center sm:mr-2">
-          <h2
-            id="prices-heading"
-            className="font-display text-[15px] font-semibold"
-          >
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-3 pb-4">
+        <div className="flex flex-col sm:mt-[1.125rem] sm:mr-2">
+          <h2 id="prices-heading" className="block-title">
             Prices for the table
           </h2>
-          <p className="text-muted">End-of-day closes in USD</p>
+          <p className="text-[12px] text-muted">End-of-day closes in USD</p>
         </div>
         <form onSubmit={(e) => e.preventDefault()}>
           <div className="flex flex-col items-start gap-1">
-            <label htmlFor="price-date" className="font-medium">
+            <label htmlFor="price-date" className="text-[12px] text-muted">
               Price date
             </label>
             <input
@@ -86,7 +83,7 @@ export function PricesBlock({
           aria-expanded={open}
           aria-controls="price-tools"
           onClick={() => setOpen((o) => !o)}
-          className="btn"
+          className="btn sm:mt-[1.375rem]"
         >
           <svg
             aria-hidden="true"
@@ -104,12 +101,12 @@ export function PricesBlock({
           </svg>
           Paste or auto-fill prices
         </button>
-        <div className="sm:ml-auto">
+        <div className="sm:mt-[1.375rem] sm:ml-auto">
           <CopyLinkButton />
         </div>
       </div>
       {(note || closedLines.length > 0) && (
-        <div className="flex flex-col gap-0.5 border-t border-rule bg-surface px-4 py-2 sm:rounded-b-lg">
+        <div className="-mt-1 flex flex-col gap-0.5 pb-3 text-[12px]">
           {note && (
             <p role="status" className="font-medium">
               {note}
@@ -137,7 +134,7 @@ export function PricesBlock({
         hidden={!open}
         className={
           open
-            ? "grid grid-cols-1 gap-x-8 gap-y-5 border-t border-rule px-4 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]"
+            ? "grid grid-cols-1 gap-x-8 gap-y-6 border-t border-rule py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]"
             : undefined
         }
       >
@@ -150,7 +147,7 @@ export function PricesBlock({
           className="flex flex-col items-start gap-1.5"
           onSubmit={(e) => e.preventDefault()}
         >
-          <label htmlFor="price-paste" className="font-medium">
+          <label htmlFor="price-paste" className="block-title">
             Paste prices{" "}
             <span className="font-normal text-muted">
               (one &quot;ticker, price&quot; per line)

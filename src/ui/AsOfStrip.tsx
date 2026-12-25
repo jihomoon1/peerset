@@ -37,24 +37,22 @@ export function AsOfStrip({
   return (
     <section
       aria-label="As of"
-      className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-y border-rule bg-background px-4 py-2 text-[13px] sm:mx-0 sm:rounded-lg sm:border sm:px-4"
+      className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-y border-rule bg-background/95 px-4 py-2 text-[12px] backdrop-blur-sm sm:-mx-6 sm:px-6"
     >
       <span>
         <span className="text-muted">Prices as of </span>
         {priceDate ? (
-          <span className="font-medium">
+          <span>
             {formatDate(priceDate)}{" "}
-            <span className="font-normal text-muted">
-              ({sources.join(", ")})
-            </span>
+            <span className="text-muted">({sources.join(", ")})</span>
           </span>
         ) : (
-          <span className="font-medium">needs a price</span>
+          <span>needs a price</span>
         )}
       </span>
       <span>
         <span className="text-muted">Financials: LTM through </span>
-        <span className="font-medium">{formatDate(f.ltmEnd)}</span>
+        <span>{formatDate(f.ltmEnd)}</span>
         {filing && (
           <>
             {" "}
@@ -62,7 +60,7 @@ export function AsOfStrip({
               ({filing.form} filed {formatDate(filing.filedDate)},{" "}
               <a
                 href={filing.indexUrl}
-                className="link"
+                className="link font-mono"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -75,14 +73,12 @@ export function AsOfStrip({
       </span>
       <span>
         <span className="text-muted">Shares as of </span>
-        <span className="font-medium">
-          {sharesAsOf ? formatDate(sharesAsOf) : "—"}
-        </span>{" "}
+        <span>{sharesAsOf ? formatDate(sharesAsOf) : "—"}</span>{" "}
         <span className="text-muted">(cover page)</span>
       </span>
       <span>
         <span className="text-muted">Data pulled at </span>
-        <span className="font-medium">{formatTimestamp(pulledAt)}</span>
+        <span>{formatTimestamp(pulledAt)}</span>
       </span>
       {f.freshness.status === "filing-parsed" && (
         <span className="text-warn">

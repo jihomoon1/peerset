@@ -39,19 +39,16 @@ export default function MethodologyPage() {
     return { id: headingId(text), text };
   });
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-8 lg:py-14">
+    <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-12 px-4 pt-14 pb-20 sm:px-6 lg:pt-20">
       <section
         aria-labelledby="summary-heading"
-        className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        className="grid grid-cols-1 gap-x-12 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)]"
       >
-        <div className="flex flex-col gap-3">
-          <h1
-            id="summary-heading"
-            className="font-display text-[2.25rem] leading-tight font-bold tracking-[-0.025em] sm:text-[3rem]"
-          >
+        <div className="flex flex-col gap-2">
+          <h1 id="summary-heading" className="page-title">
             How PeerSet calculates
           </h1>
-          <p className="text-[13px] text-muted">
+          <p className="text-[13px] leading-relaxed text-muted">
             The short version first, then the full definitions (methodology{" "}
             {METHODOLOGY_VERSION}). Source:{" "}
             <a href={METHODOLOGY_SOURCE_URL} className="link">
@@ -60,26 +57,26 @@ export default function MethodologyPage() {
             .
           </p>
         </div>
-        <ul className="sheet flex flex-col divide-y divide-rule px-5 text-[15px] leading-relaxed">
+        <ul className="flex max-w-3xl flex-col border-t border-rule text-[14px] leading-relaxed">
           {SUMMARY.map((s) => (
-            <li key={s} className="py-3">
+            <li key={s} className="border-b border-rule py-2.5">
               {s}
             </li>
           ))}
         </ul>
       </section>
-      <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="region grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav
           aria-label="Methodology sections"
           className="text-[13px] lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
         >
-          <p className="mb-2 font-semibold">Sections</p>
+          <p className="mb-2 text-[12px] font-medium text-muted">Sections</p>
           <ol className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-1">
             {sections.map((s) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className="block rounded-sm py-0.5 text-muted hover:text-foreground hover:underline"
+                  className="quiet-link block rounded-sm py-0.5"
                 >
                   {s.text}
                 </a>
@@ -88,7 +85,7 @@ export default function MethodologyPage() {
           </ol>
         </nav>
         <article
-          className="methodology-doc sheet min-w-0 px-5 py-6 sm:px-8"
+          className="methodology-doc min-w-0"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </div>

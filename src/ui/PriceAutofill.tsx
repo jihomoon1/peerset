@@ -165,16 +165,16 @@ export function PriceAutofill({
   return (
     <section
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-2.5 rounded-md border border-rule bg-canvas px-4 py-3 text-[13px]"
+      className="flex flex-col gap-2.5 text-[13px] lg:border-l lg:border-rule lg:pl-8"
     >
-      <h3 id={`${id}-h`} className="font-display text-[15px] font-semibold">
+      <h3 id={`${id}-h`} className="block-title">
         Price autofill
       </h3>
       <ol className="list-decimal space-y-1 pl-4">
         <li>
           <a
             href="https://www.alphavantage.co/support/#api-key"
-            className="link font-semibold"
+            className="link font-medium"
             target="_blank"
             rel="noreferrer"
           >
@@ -195,7 +195,7 @@ export function PriceAutofill({
       </p>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <label className="flex flex-col gap-1">
-          <span>Alpha Vantage key</span>
+          <span className="text-[12px] text-muted">Alpha Vantage key</span>
           <input
             id={`${id}-key`}
             type="password"

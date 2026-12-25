@@ -5,12 +5,12 @@ export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 px-4 py-14 sm:px-8">
-      <h1 className="font-display text-[2.25rem] leading-tight font-bold tracking-[-0.025em]">
-        Page not found
-      </h1>
-      <p className="text-[15px]">There&apos;s nothing at this address.</p>
-      <p className="text-[15px]">
+    <main className="mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 px-4 pt-14 pb-20 sm:px-6">
+      <h1 className="page-title">Page not found</h1>
+      <p className="text-[14px] text-muted">
+        There&apos;s nothing at this address.
+      </p>
+      <p className="text-[14px] text-muted">
         <Link href="/" className="link">
           Go to the home page
         </Link>{" "}

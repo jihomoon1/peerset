@@ -34,7 +34,7 @@ export function TargetPriceInputs({
     >
       {tickers.map((t) => (
         <div key={t} className="flex flex-col gap-1">
-          <label htmlFor={inputId(t)} className="font-medium">
+          <label htmlFor={inputId(t)} className="text-[12px] text-muted">
             {t} price (USD)
           </label>
           <input
@@ -48,7 +48,7 @@ export function TargetPriceInputs({
             aria-describedby={errors[t] ? `${inputId(t)}-error` : undefined}
             placeholder="Needs price"
             className={`field w-32 text-right tabular-nums ${
-              !inputs[t]?.trim() ? "border-warn bg-warn-bg" : ""
+              !inputs[t]?.trim() ? "border-warn" : ""
             }`}
           />
           {errors[t] && (

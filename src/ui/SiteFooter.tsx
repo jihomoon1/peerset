@@ -9,8 +9,8 @@ import { APP_VERSION, DISCLAIMER, REPO_URL } from "@/lib/site";
 export function SiteFooter() {
   const alphaVantage = defaultQuoteDeps().provider !== null;
   return (
-    <footer className="border-t border-rule bg-background">
-      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-x-12 gap-y-4 px-4 py-6 text-xs leading-relaxed text-muted sm:px-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <footer className="border-t border-rule">
+      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-x-12 gap-y-4 px-4 py-8 text-xs leading-relaxed text-muted sm:px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex max-w-3xl flex-col gap-1.5">
           <p>{DISCLAIMER}</p>
           <p>
@@ -24,18 +24,21 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-1.5 md:items-end">
           <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <a href={REPO_URL} className="underline hover:text-foreground">
+            <a
+              href={REPO_URL}
+              className="underline decoration-rule-strong underline-offset-2 hover:text-foreground hover:decoration-current"
+            >
               GitHub
             </a>
             <Link
               href={METHODOLOGY_PATH}
-              className="underline hover:text-foreground"
+              className="underline decoration-rule-strong underline-offset-2 hover:text-foreground hover:decoration-current"
             >
               Methodology
             </Link>
             <Link
               href={PRICE_KEY_GUIDE_PATH}
-              className="underline hover:text-foreground"
+              className="underline decoration-rule-strong underline-offset-2 hover:text-foreground hover:decoration-current"
             >
               Get a price key
             </Link>

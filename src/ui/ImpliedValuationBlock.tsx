@@ -39,12 +39,12 @@ export function ImpliedValuationBlock({ table }: { table: CompsTable }) {
   return (
     <section
       aria-labelledby="implied-heading"
-      className="sheet flex flex-col gap-3 p-4 text-[13px]"
+      className="region flex flex-col gap-3 text-[13px]"
     >
       <h2 id="implied-heading" className="section-bar">
         Implied valuation of {target.ticker}
       </h2>
-      <p className="text-muted">
+      <p className="max-w-xl text-muted">
         {target.ticker}&apos;s LTM metric × the peers&apos; multiple = implied
         EV; − total debt + cash = implied equity; ÷ shares = implied price (USD
         per share). Peers only; arithmetic, not a price target.
@@ -54,7 +54,7 @@ export function ImpliedValuationBlock({ table }: { table: CompsTable }) {
           Implied price per share of {target.ticker} at peer multiples
         </caption>
         <thead>
-          <tr className="border-b border-rule text-left">
+          <tr className="border-b border-rule text-left text-[12px] text-muted">
             <th scope="col" className="py-1.5 pr-3 font-medium">
               Peer multiple
             </th>
@@ -94,10 +94,10 @@ export function ImpliedValuationBlock({ table }: { table: CompsTable }) {
         </tbody>
       </table>
       <details>
-        <summary className="cursor-pointer font-medium text-accent">
+        <summary className="disclosure rounded-sm text-[12px] text-muted hover:text-foreground">
           Show math
         </summary>
-        <ul className="mt-1 flex flex-col gap-1 tabular-nums">
+        <ul className="mt-2 flex flex-col gap-1.5 text-[12px] text-muted tabular-nums">
           {IMPLIED_MULTIPLES.flatMap((spec) => {
             const r = results[spec.key];
             if (r.status !== "ok") return [];

@@ -124,25 +124,21 @@ const FACTS: [string, ReactNode][] = [
   ],
 ];
 
-const WRAP = "mx-auto w-full max-w-[1600px] px-4 sm:px-8";
-const H2 =
-  "font-display text-3xl font-semibold tracking-[-0.02em] sm:text-[2.5rem] sm:leading-tight";
-const SPLIT = `${WRAP} grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-16`;
+// Each section: a hairline, the heading in a narrow left column, content on the right.
+const SECTION =
+  "region grid grid-cols-1 gap-x-12 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)]";
 
 export default function PriceKeyGuide() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-14 px-4 pt-14 pb-20 sm:px-6 lg:pt-20">
       <section
         aria-labelledby="guide-heading"
-        className={`${WRAP} flex flex-col items-start gap-6 py-12 lg:py-20`}
+        className="flex max-w-2xl flex-col items-start gap-4"
       >
-        <h1
-          id="guide-heading"
-          className="max-w-4xl font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-[4.25rem]"
-        >
+        <h1 id="guide-heading" className="page-title">
           Get a free key to fill prices
         </h1>
-        <p className="max-w-2xl text-lg leading-snug text-muted">
+        <p className="text-[14px] leading-relaxed text-muted">
           PeerSet reads financials from SEC filings, but filings don&apos;t
           carry share prices. You can type prices yourself, or get a free key
           from Alpha Vantage and let your browser fill them in.
@@ -151,78 +147,66 @@ export default function PriceKeyGuide() {
           href={ALPHA_VANTAGE_KEY_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
+          className="btn btn-primary"
         >
           Get a key from Alpha Vantage
         </a>
       </section>
 
-      <section aria-labelledby="steps-heading" className="band">
-        <div className={SPLIT}>
-          <h2 id="steps-heading" className={H2}>
-            Five steps
-          </h2>
-          <ol className="flex flex-col">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className="flex gap-5 border-t border-rule py-5 first:border-t-0 first:pt-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rule-strong font-display text-sm font-semibold tabular-nums"
-                >
-                  {i + 1}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-[17px] leading-snug font-semibold">
-                    {step.title}
-                  </h3>
-                  <p className="max-w-2xl text-[15px] leading-snug">
-                    {step.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section aria-labelledby="steps-heading" className={SECTION}>
+        <h2 id="steps-heading" className="section-bar">
+          Five steps
+        </h2>
+        <ol className="flex max-w-2xl flex-col border-t border-rule">
+          {STEPS.map((step, i) => (
+            <li
+              key={step.title}
+              className="grid grid-cols-[1.75rem_minmax(0,1fr)] border-b border-rule py-3"
+            >
+              <span aria-hidden="true" className="text-muted tabular-nums">
+                {i + 1}
+              </span>
+              <div className="flex flex-col gap-1">
+                <h3 className="text-[14px] font-medium">{step.title}</h3>
+                <p className="text-[14px] leading-relaxed text-muted">
+                  {step.body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section aria-labelledby="facts-heading" className={SPLIT}>
-        <h2 id="facts-heading" className={H2}>
+      <section aria-labelledby="facts-heading" className={SECTION}>
+        <h2 id="facts-heading" className="section-bar">
           Good to know
         </h2>
-        <ul className="flex flex-col">
+        <ul className="flex max-w-3xl flex-col border-t border-rule">
           {FACTS.map(([title, body]) => (
             <li
               key={title}
-              className="grid grid-cols-1 gap-1 border-t border-rule py-4 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-6"
+              className="grid grid-cols-1 gap-1 border-b border-rule py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-6"
             >
-              <h3 className="text-[15px] font-semibold">{title}</h3>
-              <p className="text-[15px] leading-snug">{body}</p>
+              <h3 className="text-[14px] font-medium">{title}</h3>
+              <p className="text-[14px] leading-relaxed text-muted">{body}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section
-        aria-labelledby="nokey-heading"
-        className="border-t border-rule bg-background"
-      >
-        <div className={SPLIT}>
-          <h2 id="nokey-heading" className={H2}>
-            Without a key
-          </h2>
-          <div className="flex flex-col items-start gap-4 text-[15px] leading-snug">
-            <p className="max-w-2xl">
-              A key is optional. Type each closing price into the table, or
-              paste several at once as one &ldquo;ticker, price&rdquo; per line,
-              and set the price date. Everything else works the same.
-            </p>
-            <Link href="/" className={LINK}>
-              Look up a ticker
-            </Link>
-          </div>
+      <section aria-labelledby="nokey-heading" className={SECTION}>
+        <h2 id="nokey-heading" className="section-bar">
+          Without a key
+        </h2>
+        <div className="flex max-w-2xl flex-col items-start gap-3 text-[14px] leading-relaxed">
+          <p>
+            A key is optional. Type each closing price into the table, or paste
+            several at once as one &ldquo;ticker, price&rdquo; per line, and set
+            the price date. Everything else works the same.
+          </p>
+          <Link href="/" className={LINK}>
+            Look up a ticker
+          </Link>
         </div>
       </section>
     </main>

@@ -33,22 +33,19 @@ export function BalanceSheetBlock({ f }: { f: CompanyFundamentals }) {
   }, [open]);
 
   return (
-    <section
-      aria-labelledby="balance-heading"
-      className="sheet flex flex-col gap-3 p-4"
-    >
+    <section aria-labelledby="balance-heading" className="flex flex-col gap-2">
       <h3 id="balance-heading" className="block-title">
         {f.kind === "bank"
           ? "Balance sheet (equity)"
           : "Balance sheet (for EV)"}
       </h3>
       <table className="w-full max-w-2xl border-collapse text-[13px] tabular-nums">
-        <caption className="mb-1 text-left text-muted">
+        <caption className="mb-2 text-left text-[12px] text-muted">
           At {formatDate(f.balanceSheet.date)}, from the balance sheet of the
           latest filing. USD millions.
         </caption>
         <thead>
-          <tr className="border-b border-rule text-left">
+          <tr className="border-b border-rule text-left text-[12px] text-muted">
             <th scope="col" className="py-1.5 pr-3 font-medium">
               Item
             </th>
@@ -83,8 +80,8 @@ export function BalanceSheetBlock({ f }: { f: CompanyFundamentals }) {
                       opener.current = e.currentTarget;
                       setOpen(key);
                     }}
-                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${
-                      d.kind === "value" ? "text-accent" : "text-muted"
+                    className={`rounded-sm px-1 underline decoration-muted decoration-dotted underline-offset-4 hover:bg-accent-soft hover:text-accent hover:decoration-current ${
+                      d.kind === "value" ? "" : "text-muted"
                     }`}
                   >
                     {d.text}

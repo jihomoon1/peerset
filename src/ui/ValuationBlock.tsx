@@ -70,18 +70,18 @@ export function ValuationBlock({
   return (
     <section
       aria-labelledby="valuation-heading"
-      className="sheet flex flex-col gap-3 p-4"
+      className="flex flex-col gap-2"
     >
       <h3 id="valuation-heading" className="block-title">
         Valuation
       </h3>
 
       <table className="w-full border-collapse text-[13px] tabular-nums">
-        <caption className="mb-1 text-left text-muted">
+        <caption className="mb-2 text-left text-[12px] text-muted">
           Market cap and EV in USD millions; multiples on LTM financials.
         </caption>
         <thead>
-          <tr className="border-b border-rule text-left">
+          <tr className="border-b border-rule text-left text-[12px] text-muted">
             <th scope="col" className="py-1.5 pr-3 font-medium">
               Metric
             </th>
@@ -98,12 +98,7 @@ export function ValuationBlock({
             const m = row.pick(v);
             const d = displayValuationCell(m, row.unit, v.needsPrice);
             const cautions = m.warnings.filter((w) => w.severity === "caution");
-            const valueClass =
-              d.kind === "value"
-                ? "text-accent"
-                : d.kind === "needs-price"
-                  ? "text-warn"
-                  : "text-muted";
+            const valueClass = d.kind === "value" ? "" : "text-muted";
             return (
               <tr key={row.key} className="h-8 border-b border-rule">
                 <th scope="row" className="pr-3 text-left font-normal">
@@ -119,7 +114,7 @@ export function ValuationBlock({
                         opener.current = e.currentTarget;
                         setOpen(true);
                       }}
-                      className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${valueClass}`}
+                      className={`rounded-sm px-1 underline decoration-muted decoration-dotted underline-offset-4 hover:bg-accent-soft hover:text-accent hover:decoration-current ${valueClass}`}
                     >
                       {d.text}
                     </button>

@@ -59,15 +59,12 @@ export function IdentityCard({
   return (
     <section
       aria-labelledby="identity-card-heading"
-      className="sheet mt-2 flex max-w-xl flex-col gap-2.5 px-4 py-4"
+      className="mt-3 flex max-w-xl flex-col gap-3 border-t border-rule pt-4"
     >
-      <h2
-        id="identity-card-heading"
-        className="font-display text-[17px] font-semibold"
-      >
+      <h2 id="identity-card-heading" className="section-bar">
         {identity.name}
       </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
         {items.map(([term, value]) => (
           <div key={term} className="contents">
             <dt className="text-muted">{term}</dt>
@@ -86,13 +83,13 @@ export function IdentityCard({
       {identity.support.supported ? (
         <Link
           href={`/c/${encodeURIComponent(ticker)}`}
-          className="btn btn-primary self-start text-[13px]"
+          className="btn btn-primary self-start"
         >
           <AnalyzeLabel ticker={ticker} latest={latest} />
         </Link>
       ) : (
-        <p role="status" className="text-sm">
-          <span className="font-semibold">Not supported: </span>
+        <p role="status" className="callout-warn text-[13px]">
+          <span className="font-medium">Not supported: </span>
           {identity.support.reason.message}.
         </p>
       )}

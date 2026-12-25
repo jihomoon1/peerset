@@ -148,7 +148,7 @@ export function ExportButton({ state }: { state: ExportState }) {
         onClick={onExport}
         disabled={disabled}
         aria-describedby={note ? "export-note" : undefined}
-        className="btn btn-primary text-[13px]"
+        className="btn btn-primary h-7"
       >
         {busy ? "Exporting…" : "Export to Excel"}
       </button>
@@ -158,7 +158,7 @@ export function ExportButton({ state }: { state: ExportState }) {
           aria-expanded={open}
           aria-controls="export-options"
           onClick={() => setOpen((v) => !v)}
-          className="btn text-[13px]"
+          className="btn h-7"
         >
           Options
           {layout === "slide" && <span className="sr-only">: slide table</span>}
@@ -168,10 +168,10 @@ export function ExportButton({ state }: { state: ExportState }) {
             id="export-options"
             role="group"
             aria-label="Export options"
-            className="absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-lg border border-rule bg-background p-4 text-[13px] text-foreground shadow-[0_12px_32px_-8px_rgb(15_23_41/0.35)]"
+            className="absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-lg bg-background p-4 text-[13px] text-foreground shadow-[var(--float-shadow)]"
           >
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 font-semibold">What to export</legend>
+              <legend className="mb-2 font-medium">What to export</legend>
               <label className="flex items-start gap-2">
                 <input
                   type="radio"
@@ -206,7 +206,7 @@ export function ExportButton({ state }: { state: ExportState }) {
             </fieldset>
             {layout === "slide" && (
               <details className="border-t border-rule pt-3">
-                <summary className="cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-accent">
+                <summary className="disclosure rounded-sm font-medium">
                   Advanced
                 </summary>
                 <fieldset className="mt-3 flex flex-col gap-1">

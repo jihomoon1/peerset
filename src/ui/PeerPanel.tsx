@@ -83,12 +83,12 @@ export function PeerPanel({
   return (
     <aside
       aria-labelledby="peer-panel-heading"
-      className="sheet flex flex-col gap-4 p-4 text-[13px]"
+      className="region flex flex-col gap-4 text-[13px]"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="peer-panel-heading" className="section-bar">
           Peers{" "}
-          <span className="font-sans text-[13px] font-normal tracking-normal text-muted">
+          <span className="text-[13px] font-normal tracking-normal text-muted">
             ({active.length} in table)
           </span>
         </h2>
@@ -118,7 +118,7 @@ export function PeerPanel({
             if (!err) setText("");
           }}
         >
-          <label htmlFor="add-peer" className="font-medium">
+          <label htmlFor="add-peer" className="text-[12px] text-muted">
             Add a ticker
           </label>
           <div className="flex gap-2">
@@ -132,9 +132,9 @@ export function PeerPanel({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "add-peer-error" : undefined}
               placeholder="e.g. TT"
-              className="field w-28 uppercase placeholder:normal-case"
+              className="field w-28 font-mono uppercase placeholder:font-sans placeholder:normal-case"
             />
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn">
               Add
             </button>
           </div>
@@ -193,25 +193,27 @@ export function PeerPanel({
             </div>
           )}
           {active.length > 0 && (
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-8 border-t border-rule sm:grid-cols-2">
               {active.map((p) => {
                 const s = states[p.ticker];
                 return (
                   <li
                     key={p.ticker}
-                    className="flex items-start justify-between gap-2 rounded-md border border-rule px-3 py-2"
+                    className="flex items-start justify-between gap-3 border-b border-rule py-2"
                   >
                     <span className="flex min-w-0 flex-col">
-                      <span className="font-medium">
-                        {p.ticker}
+                      <span>
+                        <span className="font-mono text-[12px] font-medium">
+                          {p.ticker}
+                        </span>
                         {s?.kind === "loaded" && (
-                          <span className="font-normal text-muted">
+                          <span className="text-muted">
                             {" "}
-                            · {s.fundamentals.identity.name}
+                            {s.fundamentals.identity.name}
                           </span>
                         )}
                       </span>
-                      <span className="text-muted">{p.reason}</span>
+                      <span className="text-[12px] text-muted">{p.reason}</span>
                       {s?.kind === "loading" && (
                         <span className="flex items-center gap-2 text-muted">
                           <span aria-hidden="true" className="skeleton w-16" />
@@ -301,7 +303,7 @@ export function PeerPanel({
           )}
           {data && data.excluded.length > 0 ? (
             <details>
-              <summary className="cursor-pointer font-medium text-accent">
+              <summary className="disclosure rounded-sm text-muted hover:text-foreground">
                 Screening exclusions ({data.excluded.length})
               </summary>
               <ul className="mt-1 flex flex-col gap-1">

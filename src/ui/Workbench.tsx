@@ -81,13 +81,10 @@ const JUMPS: [string, string][] = [
 function LoadProgress({ done, total }: { done: number; total: number }) {
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
-    <div className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-      <div
-        aria-hidden="true"
-        className="h-1.5 w-40 overflow-hidden rounded-full bg-surface"
-      >
+    <div className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
+      <div aria-hidden="true" className="h-0.5 w-32 overflow-hidden bg-rule">
         <div
-          className="progress-fill h-full rounded-full bg-accent"
+          className="progress-fill h-full bg-accent"
           style={{ width: `${Math.max(pct, 4)}%` }}
         />
       </div>
@@ -416,14 +413,14 @@ export function Workbench({
         />
       </PricesBlock>
 
-      <section aria-labelledby="comps-heading" className="flex flex-col gap-3">
+      <section aria-labelledby="comps-heading" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="comps-heading" className="section-bar">
             Trading comps
           </h2>
           <nav
             aria-label="On this page"
-            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px]"
+            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[12px]"
           >
             <span className="text-muted">Jump to</span>
             {JUMPS.map(([href, label]) => (
@@ -434,7 +431,7 @@ export function Workbench({
           </nav>
         </div>
         <div className="flex flex-col gap-1.5">
-          <p role="status" aria-live="polite" className="text-[13px]">
+          <p role="status" aria-live="polite" className="text-[12px]">
             {counts.peers === 0 ? (
               <span className="text-muted">
                 No peers in the table yet. Add a ticker in the peer panel.
@@ -481,7 +478,7 @@ export function Workbench({
         <TableKey />
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ImpliedValuationBlock table={table} />
         <PeerPanel
           selection={selection}
@@ -503,12 +500,12 @@ export function Workbench({
 
       <section
         aria-labelledby="target-detail-heading"
-        className="flex flex-col gap-3"
+        className="region mt-6 flex flex-col gap-4"
       >
         <h2 id="target-detail-heading" className="section-bar">
           {f.identity.ticker} in detail
         </h2>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-3">
           <OperatingBlock f={f} />
           <BalanceSheetBlock f={f} />
           <ValuationBlock f={f} v={table.target.valuation!} />

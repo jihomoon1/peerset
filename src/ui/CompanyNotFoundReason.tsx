@@ -41,7 +41,7 @@ export function CompanyNotFoundReason() {
     return <TickerDelisted ticker={ticker.slice(0, 12)} linkCik={linkCik} />;
   if (error) return <ErrorState error={error} />;
   return (
-    <h1 className="font-display text-[22px] font-semibold">
+    <h1 className="page-title">
       {failed
         ? `Can't show ${ticker.slice(0, 12)}`
         : `Checking ${ticker.slice(0, 12)}…`}

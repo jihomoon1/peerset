@@ -31,18 +31,18 @@ export function OperatingBlock({ f }: { f: CompanyFundamentals }) {
   return (
     <section
       aria-labelledby="operating-heading"
-      className="sheet flex flex-col gap-3 p-4"
+      className="flex flex-col gap-2"
     >
       <h3 id="operating-heading" className="block-title">
         Operating
       </h3>
       <table className="w-full border-collapse text-[13px] tabular-nums">
-        <caption className="mb-1 text-left text-muted">
+        <caption className="mb-2 text-left text-[12px] text-muted">
           Last twelve months through {formatDate(f.ltmEnd)}. USD millions except
           EPS (USD per share) and margin.
         </caption>
         <thead>
-          <tr className="border-b border-rule text-left">
+          <tr className="border-b border-rule text-left text-[12px] text-muted">
             <th scope="col" className="py-1.5 pr-3 font-medium">
               Metric
             </th>
@@ -75,8 +75,8 @@ export function OperatingBlock({ f }: { f: CompanyFundamentals }) {
                       opener.current = e.currentTarget;
                       setOpen(key);
                     }}
-                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${
-                      d.kind === "value" ? "text-accent" : "text-muted"
+                    className={`rounded-sm px-1 underline decoration-muted decoration-dotted underline-offset-4 hover:bg-accent-soft hover:text-accent hover:decoration-current ${
+                      d.kind === "value" ? "" : "text-muted"
                     }`}
                   >
                     {d.text}

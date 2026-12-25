@@ -26,19 +26,19 @@ const TERMS: [string, string][] = [
 
 export function TableKey() {
   return (
-    <details className="sheet text-[13px]">
-      <summary className="cursor-pointer rounded-lg px-4 py-2.5 font-medium">
+    <details className="text-[12px]">
+      <summary className="disclosure rounded-sm text-muted hover:text-foreground">
         What do Unsupported, NM, — and lag mean?
       </summary>
-      <dl className="grid grid-cols-1 gap-x-8 gap-y-3 border-t border-rule px-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dl className="mt-3 grid max-w-4xl grid-cols-1 gap-x-8 gap-y-2 border-t border-rule pt-3 text-[13px] sm:grid-cols-[7rem_minmax(0,1fr)]">
         {TERMS.map(([term, meaning]) => (
           <div key={term} className="contents">
-            <dt className="font-semibold">{term}</dt>
+            <dt className="font-medium">{term}</dt>
             <dd className="max-w-3xl text-muted">{meaning}</dd>
           </div>
         ))}
       </dl>
-      <p className="border-t border-rule px-4 py-2 text-muted">
+      <p className="mt-3 text-muted">
         The exact rules are in the{" "}
         <Link href={METHODOLOGY_PATH} className="link">
           methodology

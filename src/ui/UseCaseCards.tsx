@@ -65,15 +65,15 @@ export function UseCaseCards() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <span id="who-label" className="mr-2 text-lg">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <span id="who-label" className="text-[12px] text-muted">
           Pick who you are
         </span>
         <div
           role="tablist"
           aria-labelledby="who-label"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-x-5 border-b border-rule"
         >
           {CARDS.map((c, i) => (
             <button
@@ -96,10 +96,10 @@ export function UseCaseCards() {
                 else return;
                 e.preventDefault();
               }}
-              className={`rounded-full border px-5 py-1.5 text-[15px] font-semibold ${
+              className={`-mb-px border-b-2 pb-2 text-[13px] font-medium ${
                 i === active
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-rule-strong bg-background hover:border-foreground"
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted hover:text-foreground"
               }`}
             >
               {c.who}
@@ -112,26 +112,18 @@ export function UseCaseCards() {
         role="tabpanel"
         id="who-panel"
         aria-labelledby={`who-tab-${active}`}
-        className="sheet flex flex-col gap-6 p-6 sm:p-8"
+        className="flex flex-col gap-4"
       >
-        <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] sm:text-3xl">
-          {card.title}
-        </h3>
-        <dl className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
+        <h3 className="text-[14px] font-semibold">{card.title}</h3>
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-3">
           {STAGES.map(([key, label]) => (
-            <div
-              key={key}
-              className="flex flex-col gap-1 border-t border-rule pt-3"
-            >
-              <dt className="text-[13px] text-muted">{label}</dt>
-              <dd className="text-[15px] leading-snug">{card[key]}</dd>
+            <div key={key} className="flex flex-col gap-1">
+              <dt className="text-[12px] text-muted">{label}</dt>
+              <dd className="text-[14px] leading-relaxed">{card[key]}</dd>
             </div>
           ))}
         </dl>
-        <Link
-          href="/"
-          className="inline-flex self-start h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
-        >
+        <Link href="/" className="link self-start text-[13px]">
           Try a ticker
         </Link>
       </div>

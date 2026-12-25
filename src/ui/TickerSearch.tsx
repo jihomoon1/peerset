@@ -81,10 +81,7 @@ export function TickerSearch({
         else router.push(`/c/${encodeURIComponent(r.ticker)}`);
       }}
     >
-      <label
-        htmlFor={id}
-        className={compact ? "sr-only" : "w-full font-medium"}
-      >
+      <label htmlFor={id} className={compact ? "sr-only" : "w-full text-muted"}>
         {label}
       </label>
       <input
@@ -98,11 +95,11 @@ export function TickerSearch({
         onChange={(e) => setValue(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${compact ? "h-8 w-28 border-rule-strong bg-surface px-2" : "h-12 w-64 border-rule-strong bg-background px-3 text-base"} rounded-sm border uppercase placeholder:text-muted placeholder:normal-case`}
+        className={`${compact ? "h-7 w-28 px-2 text-[13px]" : "h-10 w-64 px-3 text-[14px]"} rounded-md border border-rule-strong bg-background font-mono uppercase placeholder:font-sans placeholder:text-muted placeholder:normal-case hover:border-muted`}
       />
       <button
         type="submit"
-        className={`${compact ? "h-8 px-3" : "h-12 px-6 text-base"} rounded-sm bg-accent font-semibold text-background hover:brightness-110`}
+        className={`btn ${compact ? "h-7 px-2.5" : "btn-primary h-10 px-4 text-[14px]"}`}
       >
         {lookup ? "Look up" : "Analyze"}
       </button>
