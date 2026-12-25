@@ -51,7 +51,8 @@ function funnelLine(step: ScreeningFunnelStep, bank: boolean): string {
   }${dropped ? `; dropped ${dropped}` : ""}; ${step.qualified} qualified`;
 }
 
-const btn = "btn btn-sm";
+const btn =
+  "rounded-sm border border-rule px-2 py-0.5 text-xs hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent";
 
 export function PeerPanel({
   selection,
@@ -83,12 +84,15 @@ export function PeerPanel({
   return (
     <aside
       aria-labelledby="peer-panel-heading"
-      className="sheet flex flex-col gap-4 p-4 text-[13px]"
+      className="flex flex-col gap-4 text-[13px]"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="peer-panel-heading" className="section-bar">
+      <div className="flex items-center justify-between gap-2 border-t-2 border-foreground pt-2">
+        <h2
+          id="peer-panel-heading"
+          className="text-xs font-bold tracking-wide uppercase"
+        >
           Peers{" "}
-          <span className="font-sans text-[13px] font-normal tracking-normal text-muted">
+          <span className="font-normal text-muted normal-case">
             ({active.length} in table)
           </span>
         </h2>
@@ -132,9 +136,12 @@ export function PeerPanel({
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "add-peer-error" : undefined}
               placeholder="e.g. TT"
-              className="field w-28 uppercase placeholder:normal-case"
+              className="w-28 rounded-sm border border-rule bg-background px-2 py-1 uppercase focus-visible:outline-2 focus-visible:outline-accent"
             />
-            <button type="submit" className="btn btn-primary">
+            <button
+              type="submit"
+              className="rounded-sm bg-accent px-3 py-1 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
               Add
             </button>
           </div>
@@ -161,7 +168,7 @@ export function PeerPanel({
           aria-labelledby="sic-matches-heading"
           className="flex flex-col gap-2"
         >
-          <h3 id="sic-matches-heading" className="block-title">
+          <h3 id="sic-matches-heading" className="font-semibold">
             SIC matches
           </h3>
           {!selection.ok ? (
@@ -193,15 +200,15 @@ export function PeerPanel({
             </div>
           )}
           {active.length > 0 && (
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
               {active.map((p) => {
                 const s = states[p.ticker];
                 return (
                   <li
                     key={p.ticker}
-                    className="flex items-start justify-between gap-2 rounded-md border border-rule px-3 py-2"
+                    className="flex items-start justify-between gap-2"
                   >
-                    <span className="flex min-w-0 flex-col">
+                    <span className="flex flex-col">
                       <span className="font-medium">
                         {p.ticker}
                         {s?.kind === "loaded" && (
@@ -213,10 +220,7 @@ export function PeerPanel({
                       </span>
                       <span className="text-muted">{p.reason}</span>
                       {s?.kind === "loading" && (
-                        <span className="flex items-center gap-2 text-muted">
-                          <span aria-hidden="true" className="skeleton w-16" />
-                          Loading…
-                        </span>
+                        <span className="text-muted">Loading…</span>
                       )}
                       {s?.kind === "failed" && (
                         <span className="text-error">
@@ -246,7 +250,7 @@ export function PeerPanel({
             aria-labelledby="removed-heading"
             className="flex flex-col gap-2"
           >
-            <h3 id="removed-heading" className="block-title">
+            <h3 id="removed-heading" className="font-semibold">
               Removed
             </h3>
             <ul className="flex flex-col gap-1">
@@ -276,7 +280,7 @@ export function PeerPanel({
           aria-labelledby="excluded-heading"
           className="flex flex-col gap-2"
         >
-          <h3 id="excluded-heading" className="block-title">
+          <h3 id="excluded-heading" className="font-semibold">
             Excluded{" "}
             <span className="font-normal text-muted">
               ({(data?.excluded.length ?? 0) + failed.length})
@@ -301,7 +305,7 @@ export function PeerPanel({
           )}
           {data && data.excluded.length > 0 ? (
             <details>
-              <summary className="cursor-pointer font-medium text-accent">
+              <summary className="cursor-pointer text-muted">
                 Screening exclusions ({data.excluded.length})
               </summary>
               <ul className="mt-1 flex flex-col gap-1">

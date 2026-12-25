@@ -69,36 +69,6 @@ const listedTickers = (f: CompanyFundamentals) =>
     (t) => t,
   );
 
-// In-page links past the table, so keyboard users needn't Tab through every cell.
-const JUMPS: [string, string][] = [
-  ["#implied-heading", "Implied valuation"],
-  ["#peer-panel-heading", "Peers"],
-  ["#target-detail-heading", "Company detail"],
-];
-
-// How many peers have finished, as a bar under the status line. The status line says
-// the same in words, so the bar is hidden from screen readers.
-function LoadProgress({ done, total }: { done: number; total: number }) {
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-  return (
-    <div className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-      <div
-        aria-hidden="true"
-        className="h-1.5 w-40 overflow-hidden rounded-full bg-surface"
-      >
-        <div
-          className="progress-fill h-full rounded-full bg-accent"
-          style={{ width: `${Math.max(pct, 4)}%` }}
-        />
-      </div>
-      <span>
-        Each peer is read from its own SEC filings, so this can take up to a
-        minute. The target&apos;s numbers are ready now.
-      </span>
-    </div>
-  );
-}
-
 export function Workbench({
   f,
   pulledAt,
@@ -153,8 +123,6 @@ export function Workbench({
     ),
   );
   const [retrievedAt, setRetrievedAt] = useState(pulledAt);
-  // The autofill's progress, also shown in the price bar while its panel is closed.
-  const [fillStatus, setFillStatus] = useState("");
   const touch = () => setRetrievedAt(new Date().toISOString());
 
   const active = activePeers(peerSet);
@@ -344,7 +312,6 @@ export function Workbench({
         dateError={priced.dateError}
         analysisDate={analysisDate}
         note={restoreNote}
-        fillStatus={fillStatus}
         target={
           <TargetPriceInputs
             f={f}
@@ -372,7 +339,6 @@ export function Workbench({
         <PriceAutofill
           tickers={pasteTickers}
           inputs={inputs}
-          onStatus={setFillStatus}
           disabledReason={
             counts.loading > 0
               ? "Wait until every peer has finished loading"
@@ -417,71 +383,42 @@ export function Workbench({
       </PricesBlock>
 
       <section aria-labelledby="comps-heading" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="comps-heading" className="section-bar">
-            Trading comps
-          </h2>
-          <nav
-            aria-label="On this page"
-            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px]"
-          >
-            <span className="text-muted">Jump to</span>
-            {JUMPS.map(([href, label]) => (
-              <a key={href} href={href} className="link">
-                {label}
+        <h2 id="comps-heading" className="section-bar">
+          Trading comps
+        </h2>
+        <p role="status" aria-live="polite" className="text-[13px]">
+          {counts.peers === 0 ? (
+            <span className="text-muted">
+              No peers in the table yet. Add a ticker in the peer panel.
+            </span>
+          ) : counts.loading > 0 ? (
+            <span className="text-muted">
+              Loading peers: {counts.loaded + counts.failed} of {counts.peers}{" "}
+              done. {readingText}
+            </span>
+          ) : counts.failed > 0 ? (
+            <span className="text-warn">
+              {counts.loaded} of {counts.peers} peers loaded; {counts.failed}{" "}
+              failed (
+              <a href="#excluded-heading" className="underline">
+                details
               </a>
-            ))}
-          </nav>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <p role="status" aria-live="polite" className="text-[13px]">
-            {counts.peers === 0 ? (
-              <span className="text-muted">
-                No peers in the table yet. Add a ticker in the peer panel.
-              </span>
-            ) : counts.loading > 0 ? (
-              <span className="text-muted">
-                Loading peers: {counts.loaded + counts.failed} of {counts.peers}{" "}
-                done. {readingText}
-              </span>
-            ) : counts.failed > 0 ? (
-              <span className="text-warn">
-                {counts.loaded} of {counts.peers} peers loaded; {counts.failed}{" "}
-                failed (
-                <a href="#excluded-heading" className="underline">
-                  details
-                </a>
-                ).
-              </span>
-            ) : (
-              <span className="text-muted">
-                {counts.loaded} of {counts.peers} peers loaded. Statistics are
-                over peers only; the target is excluded.
-              </span>
-            )}
-          </p>
-          {counts.loading > 0 && (
-            <LoadProgress
-              done={counts.loaded + counts.failed}
-              total={counts.peers}
-            />
+              ).
+            </span>
+          ) : (
+            <span className="text-muted">
+              {counts.loaded} of {counts.peers} peers loaded. Statistics are
+              over peers only; the target is excluded.
+            </span>
           )}
-        </div>
-        <div className="relative">
-          <a href="#implied-heading" className="skip-link">
-            Skip past the table
-          </a>
-          <CompsTable
-            table={table}
-            inputs={inputs}
-            errors={priced.errors}
-            onInput={onPrice}
-          />
-        </div>
+        </p>
+        <CompsTable
+          table={table}
+          inputs={inputs}
+          errors={priced.errors}
+          onInput={onPrice}
+        />
         <TableKey />
-      </section>
-
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ImpliedValuationBlock table={table} />
         <PeerPanel
           selection={selection}
@@ -499,21 +436,13 @@ export function Workbench({
           onRestore={(t) => setPeerSet((s) => restorePeer(s, t))}
           onDismiss={(t) => setPeerSet((s) => removePeer(s, t))}
         />
-      </div>
-
-      <section
-        aria-labelledby="target-detail-heading"
-        className="flex flex-col gap-3"
-      >
-        <h2 id="target-detail-heading" className="section-bar">
-          {f.identity.ticker} in detail
-        </h2>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <OperatingBlock f={f} />
-          <BalanceSheetBlock f={f} />
-          <ValuationBlock f={f} v={table.target.valuation!} />
-        </div>
       </section>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <OperatingBlock f={f} />
+        <BalanceSheetBlock f={f} />
+        <ValuationBlock f={f} v={table.target.valuation!} />
+      </div>
     </>
   );
 }

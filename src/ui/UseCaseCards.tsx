@@ -96,10 +96,10 @@ export function UseCaseCards() {
                 else return;
                 e.preventDefault();
               }}
-              className={`rounded-full border px-5 py-1.5 text-[15px] font-semibold ${
+              className={`border border-foreground px-5 py-2 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 i === active
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-rule-strong bg-background hover:border-foreground"
+                  ? "bg-foreground text-background"
+                  : "hover:bg-surface"
               }`}
             >
               {c.who}
@@ -112,16 +112,16 @@ export function UseCaseCards() {
         role="tabpanel"
         id="who-panel"
         aria-labelledby={`who-tab-${active}`}
-        className="sheet flex flex-col gap-6 p-6 sm:p-8"
+        className="flex flex-col gap-6 border border-foreground p-6 sm:p-8"
       >
-        <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] sm:text-3xl">
+        <h3 className="font-display text-2xl font-medium sm:text-3xl">
           {card.title}
         </h3>
         <dl className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
           {STAGES.map(([key, label]) => (
             <div
               key={key}
-              className="flex flex-col gap-1 border-t border-rule pt-3"
+              className="flex flex-col gap-1 border-t border-foreground pt-3"
             >
               <dt className="text-[13px] text-muted">{label}</dt>
               <dd className="text-[15px] leading-snug">{card[key]}</dd>
@@ -130,7 +130,7 @@ export function UseCaseCards() {
         </dl>
         <Link
           href="/"
-          className="inline-flex self-start h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
+          className="self-start bg-accent px-6 py-2.5 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Try a ticker
         </Link>

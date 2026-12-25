@@ -6,11 +6,11 @@ import { CompanyNotFoundReason } from "@/ui/CompanyNotFoundReason";
 
 export default function CompanyNotFound() {
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-14 sm:px-8">
-      <main className="flex flex-1 flex-col items-start gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-4 py-4">
+      <main className="flex flex-1 flex-col gap-3">
         <CompanyNotFoundReason />
-        <p className="text-[15px]">
-          <Link href="/" className="link">
+        <p className="text-sm">
+          <Link href="/" className="text-accent underline">
             Search for another ticker
           </Link>
         </p>

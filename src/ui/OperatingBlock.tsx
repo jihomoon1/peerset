@@ -31,12 +31,12 @@ export function OperatingBlock({ f }: { f: CompanyFundamentals }) {
   return (
     <section
       aria-labelledby="operating-heading"
-      className="sheet flex flex-col gap-3 p-4"
+      className="flex flex-col gap-2"
     >
-      <h3 id="operating-heading" className="block-title">
+      <h2 id="operating-heading" className="section-bar">
         Operating
-      </h3>
-      <table className="w-full border-collapse text-[13px] tabular-nums">
+      </h2>
+      <table className="w-full max-w-2xl border-collapse text-[13px] tabular-nums">
         <caption className="mb-1 text-left text-muted">
           Last twelve months through {formatDate(f.ltmEnd)}. USD millions except
           EPS (USD per share) and margin.
@@ -75,8 +75,8 @@ export function OperatingBlock({ f }: { f: CompanyFundamentals }) {
                       opener.current = e.currentTarget;
                       setOpen(key);
                     }}
-                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${
-                      d.kind === "value" ? "text-accent" : "text-muted"
+                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent ${
+                      d.kind === "value" ? "" : "text-muted"
                     }`}
                   >
                     {d.text}

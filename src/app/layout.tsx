@@ -5,8 +5,7 @@ import { SiteFooter } from "@/ui/SiteFooter";
 import { SiteHeader } from "@/ui/SiteHeader";
 import "./globals.css";
 
-// Blueprint §6: Inter with tabular numerals; Inter Tight for headings. Both are
-// self-hosted by next/font at build time, so pages never fetch fonts.
+// Blueprint §6: Inter with tabular numerals; Inter Tight for large headings.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -34,17 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <a href="#content" className="skip-link">
-          Skip to content
-        </a>
         <SiteHeader />
-        <div
-          id="content"
-          tabIndex={-1}
-          className="flex flex-1 flex-col focus:outline-none"
-        >
-          {children}
-        </div>
+        <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
       </body>
     </html>

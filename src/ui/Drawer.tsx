@@ -59,28 +59,27 @@ export function Drawer({
         onClose();
       }}
       onKeyDown={trapFocus}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-[460px] max-w-full overflow-y-auto border-l border-rule bg-background p-0 text-[13px] text-foreground shadow-[-16px_0_40px_-12px_rgb(15_23_41/0.35)] backdrop:bg-[rgb(10_15_25/0.45)]"
+      className="fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-[440px] max-w-full overflow-y-auto border-l border-rule bg-background p-0 text-[13px] text-foreground backdrop:bg-black/30"
     >
-      <div className="sticky top-0 z-[1] flex items-start justify-between gap-3 border-b border-rule bg-background px-5 py-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2
-            id="drawer-title"
-            className="font-display text-[17px] leading-snug font-semibold"
+      <div className="flex flex-col gap-4 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="drawer-title" className="text-base font-semibold">
+              {title}
+            </h2>
+            <p className="tabular-nums">
+              <span className="text-lg font-semibold">{headline}</span>{" "}
+              <span className="text-muted">{subtitle}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-sm border border-rule px-2 py-1 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {title}
-          </h2>
-          <p className="tabular-nums">
-            <span className="marker rounded-sm px-1 font-display text-[22px] font-bold">
-              {headline}
-            </span>{" "}
-            <span className="text-muted">{subtitle}</span>
-          </p>
+            Close
+          </button>
         </div>
-        <button type="button" onClick={onClose} className="btn shrink-0">
-          Close
-        </button>
-      </div>
-      <div className="flex flex-col gap-5 px-5 py-4">
         {children}
         <p className="text-xs text-muted">Methodology {methodologyVersion}</p>
       </div>
@@ -97,7 +96,9 @@ export function Section({
 }) {
   return (
     <section>
-      <h3 className="mb-1.5 text-[13px] font-semibold">{title}</h3>
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+        {title}
+      </h3>
       {children}
     </section>
   );
@@ -113,11 +114,7 @@ export function WarningList({ warnings }: { warnings: MetricWarning[] }) {
           {warnings.map((w) => (
             <li
               key={w.code + w.message}
-              className={
-                w.severity === "caution"
-                  ? "rounded-sm border-l-2 border-warn bg-warn-bg px-2 py-1"
-                  : ""
-              }
+              className={w.severity === "caution" ? "bg-warn-bg px-2 py-1" : ""}
             >
               <span
                 className={
