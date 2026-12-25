@@ -53,7 +53,8 @@ export type LineValue =
 // §7 rule 1: the consolidated fact for the line's concept at the date, chosen by the
 // latest-filed rule (§1) — in practice the latest filing's own instance.
 export function lineValue(line: FaceLine, input: BalanceSheetInput): LineValue {
-  const sel = selectFact(input.facts, line.concept, { end: input.date });
+  // Only dollar amounts are ever summed (§9, 0.5.4: share counts are kept too).
+  const sel = selectFact(input.facts, line.concept, { end: input.date }, "USD");
   if (sel.kind === "found") return { kind: "fact", fact: sel.fact };
   if (sel.kind === "conflict")
     return {
@@ -71,6 +72,20 @@ export function lineValue(line: FaceLine, input: BalanceSheetInput): LineValue {
       message: `'${line.label}' (${line.concept}) shows ${line.displayed} but has no consolidated fact at ${input.date}`,
     },
   };
+}
+
+// §9 (0.5.4): a share-count or per-share line: its consolidated facts at the date are
+// in shares or USD per share, and none is in dollars.
+export function isNonMonetaryLine(
+  line: FaceLine,
+  input: BalanceSheetInput,
+): boolean {
+  const at = { end: input.date };
+  return (
+    selectFact(input.facts, line.concept, at, "USD").kind === "none" &&
+    (selectFact(input.facts, line.concept, at, "shares").kind !== "none" ||
+      selectFact(input.facts, line.concept, at, "USD/shares").kind !== "none")
+  );
 }
 
 export function provenance(
@@ -94,10 +109,15 @@ export function provenance(
 // in lib/format (CLAUDE.md invariant 2).
 export const millions = (v: number): string => `${formatMillions(v)}M`;
 
-export function faceUnavailableWarning(reason: string): MetricWarning {
+// §7 rule 7. `fallback` says what replaces the face: the 0.2.1 tag rules for debt,
+// cash, preferred stock and NCI; nothing for digital assets (§13C).
+export function faceUnavailableWarning(
+  reason: string,
+  fallback = "tag rules used",
+): MetricWarning {
   return {
     code: "W_FACE_UNAVAILABLE",
-    message: `balance-sheet face unavailable (${reason}); tag rules used`,
+    message: `balance-sheet face unavailable (${reason}); ${fallback}`,
     severity: "caution",
   };
 }

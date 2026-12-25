@@ -92,7 +92,10 @@ describe("issuer kind (§13B)", () => {
   it("is a bank with deposits above 0 at the balance-sheet date", () => {
     const r = classifyIssuer({
       sic: "6022",
-      facts: [at("us-gaap:Deposits", 80_000 * M)],
+      facts: [
+        at("us-gaap:Deposits", 80_000 * M),
+        at("us-gaap:Assets", 100_000 * M),
+      ],
       balanceSheetDate: DATE,
     });
     expect(r.kind).toBe("bank");
@@ -104,6 +107,7 @@ describe("issuer kind (§13B)", () => {
       facts: [
         at("us-gaap:CryptoAssetFairValue", 500 * M),
         at("us-gaap:InterestBearingDepositLiabilities", 3_000 * M),
+        at("us-gaap:Assets", 5_000 * M),
       ],
       balanceSheetDate: DATE,
     });
@@ -113,7 +117,10 @@ describe("issuer kind (§13B)", () => {
   it("is a digital-asset company with crypto fair value above 0", () => {
     const r = classifyIssuer({
       sic: "6199",
-      facts: [at("us-gaap:CryptoAssetFairValueNoncurrent", 60_000 * M)],
+      facts: [
+        at("us-gaap:CryptoAssetFairValueNoncurrent", 60_000 * M),
+        at("us-gaap:Assets", 70_000 * M),
+      ],
       balanceSheetDate: DATE,
     });
     expect(r.kind).toBe("digitalAsset");
@@ -133,6 +140,61 @@ describe("issuer kind (§13B)", () => {
       expect(r.reason.code).toBe("FINANCIAL_SIC");
       expect(r.reason.message).toContain("SIC 6199");
     }
+  });
+});
+
+describe("issuer kind materiality (§13B, 0.5.4)", () => {
+  const kind = (facts: ReportedFinancialFact[]) =>
+    classifyIssuer({ sic: "6199", facts, balanceSheetDate: DATE });
+
+  it("is not a bank when deposits are below 10% of total assets", () => {
+    // 900 ÷ 10,000 = 9%: a broker's customer deposits, not a bank.
+    const r = kind([
+      at("us-gaap:Deposits", 900 * M),
+      at("us-gaap:Assets", 10_000 * M),
+    ]);
+    expect(r.kind).toBeNull();
+    if (r.kind === null) expect(r.reason.message).toContain("9.0%");
+  });
+
+  it("is a bank at exactly 10% of total assets", () => {
+    expect(
+      kind([
+        at("us-gaap:Deposits", 1_000 * M),
+        at("us-gaap:Assets", 10_000 * M),
+      ]).kind,
+    ).toBe("bank");
+  });
+
+  it("is a digital-asset company at 5% of total assets or more, not below", () => {
+    // Coinbase: 2,224,811 ÷ 27,385,314 = 8.1%.
+    expect(
+      kind([
+        at("us-gaap:CryptoAssetFairValueNoncurrent", 2_224_811_000),
+        at("us-gaap:Assets", 27_385_314_000),
+      ]).kind,
+    ).toBe("digitalAsset");
+    const tiny = kind([
+      at("us-gaap:CryptoAssetFairValue", 40 * M),
+      at("us-gaap:Assets", 1_000 * M),
+    ]);
+    expect(tiny.kind).toBeNull();
+  });
+
+  it("falls through to digital assets when deposits are immaterial", () => {
+    expect(
+      kind([
+        at("us-gaap:Deposits", 10 * M),
+        at("us-gaap:CryptoAssetFairValue", 300 * M),
+        at("us-gaap:Assets", 1_000 * M),
+      ]).kind,
+    ).toBe("digitalAsset");
+  });
+
+  it("is unsupported when total assets are missing, so materiality can't be checked", () => {
+    const r = kind([at("us-gaap:Deposits", 80_000 * M)]);
+    expect(r.kind).toBeNull();
+    if (r.kind === null) expect(r.reason.message).toContain("no total assets");
   });
 });
 
@@ -160,7 +222,10 @@ describe("screening profile for the peer index (§13E)", () => {
     expect(
       screeningProfile({
         sic: "6199",
-        facts: [at("us-gaap:CryptoAssetFairValue", 1 * M)],
+        facts: [
+          at("us-gaap:CryptoAssetFairValue", 1 * M),
+          at("us-gaap:Assets", 10 * M),
+        ],
         reportDate: DATE,
       }),
     ).toEqual({ kind: "digitalAsset", totalAssets: null });
@@ -233,6 +298,10 @@ describe("digital assets (§13C)", () => {
     });
     expect(item.metric.status).toBe("missing");
     expect(codes(item.metric)).toEqual(["W_FACE_UNAVAILABLE"]);
+    // §13C (0.5.4): there is no tag fallback for digital assets, so never "tag rules used".
+    expect(item.metric.warnings[0].message).toBe(
+      "balance-sheet face unavailable (no R file); digital assets have no tag fallback",
+    );
   });
 });
 
@@ -248,6 +317,8 @@ describe("bank equity (§13D)", () => {
   ];
   const EQUITY: Row[] = [
     ["us-gaap:Deposits", "Total deposits", 8_000 * M],
+    // §13D (0.5.4): preferred stock is subtracted only below total liabilities.
+    ["us-gaap:Liabilities", "Total liabilities", 8_750 * M],
     ["us-gaap:PreferredStockValue", "Preferred stock", 250 * M],
     ["us-gaap:StockholdersEquity", "Total shareholders' equity", 1_250 * M],
   ];
@@ -261,7 +332,7 @@ describe("bank equity (§13D)", () => {
   });
 
   it("notes when there is no preferred line and subtracts nothing", () => {
-    const input = sheet(ASSETS, [EQUITY[0], EQUITY[2]]);
+    const input = sheet(ASSETS, [EQUITY[0], EQUITY[1], EQUITY[3]]);
     const ce = computeCommonEquity(input, computePreferred(input));
     expect(value(ce.metric)).toBe(1_250 * M);
     expect(codes(ce.metric)).toEqual(["W_NO_PREFERRED_LINE"]);

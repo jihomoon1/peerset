@@ -9,6 +9,11 @@ import {
   selectShareClassFacts,
   type Selection,
 } from "./factSelection";
+import {
+  COMMON_SECURITY_TITLE,
+  MAX_CLASSES_PRICED_AS_LISTED,
+  NOT_COMMON_SECURITY_TITLE,
+} from "./policy";
 import type {
   FilingReference,
   Listing,
@@ -20,6 +25,24 @@ import type {
 
 const SHARES = "dei:EntityCommonStockSharesOutstanding";
 const SYMBOL = "dei:TradingSymbol";
+const TITLE = "dei:Security12bTitle";
+const EPS = "us-gaap:EarningsPerShareDiluted";
+
+// §6 (0.5.4): what a cover security's title says it is. The security named first
+// decides ("Common Stock and associated Preferred Stock Purchase Rights" is common).
+export function securityKindOfTitle(
+  title: string,
+): "common" | "other" | "unknown" {
+  const common = COMMON_SECURITY_TITLE.exec(title)?.index;
+  const other = NOT_COMMON_SECURITY_TITLE.exec(title)?.index;
+  if (common === undefined && other === undefined) return "unknown";
+  if (other === undefined) return "common";
+  if (common === undefined) return "other";
+  return common < other ? "common" : "other";
+}
+
+const dimsKey = (d: Record<string, string>) =>
+  JSON.stringify(Object.entries(d).sort(([a], [b]) => a.localeCompare(b)));
 export const SINGLE_CLASS = "single";
 
 export interface ShareClassInput {
@@ -102,9 +125,21 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
   // class at an earlier date must not drop out, so different dates block.
   const dates = [...new Set(fromLatest.map((f) => f.period.end))].sort();
   const sharesAsOf = dates[dates.length - 1];
-  const symbols = input.textFacts.filter(
-    (t) => t.concept === SYMBOL && t.filing.accession === latest.accession,
-  );
+  // §6 (0.5.4): a cover symbol whose dei:Security12bTitle (same context) names
+  // preferred stock, depositary shares, notes, warrants, rights or units is not a
+  // share class. A symbol without exactly one title stays in, as before.
+  const titles = new Map<string, string[]>();
+  for (const t of input.textFacts)
+    if (t.concept === TITLE && t.filing.accession === latest.accession) {
+      const key = dimsKey(t.dimensions);
+      titles.set(key, [...(titles.get(key) ?? []), t.value]);
+    }
+  const symbols = input.textFacts.filter((t) => {
+    if (t.concept !== SYMBOL || t.filing.accession !== latest.accession)
+      return false;
+    const own = titles.get(dimsKey(t.dimensions)) ?? [];
+    return own.length !== 1 || securityKindOfTitle(own[0]) !== "other";
+  });
   const listingOf = (symbol: string) =>
     input.listings.find(
       (l) => normalizeSymbol(l.ticker) === normalizeSymbol(symbol),
@@ -219,13 +254,24 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
     ];
     const only = listedTickers.length === 1 ? listedTickers[0] : undefined;
     // §6 (0.5.3): with three or more classes, conversion rates often differ (Visa).
-    const manyClasses = pairs.length > 2;
-    if (only && !manyClasses && !unlisted.includes(SINGLE_CLASS)) {
+    const manyClasses = pairs.length > MAX_CLASSES_PRICED_AS_LISTED;
+    // §6 (0.5.4): and only when the filing's diluted EPS shows equal classes.
+    const evidence =
+      only && !manyClasses && !unlisted.includes(SINGLE_CLASS)
+        ? oneForOneEvidence(
+            input,
+            pairs.map((p) => p.member),
+          )
+        : undefined;
+    if (only && evidence?.ok) {
       for (const c of classes) if (!c.ticker) c.pricedAs = only;
+      const names = unlisted.map(memberName);
       const one = unlisted.length === 1;
       warnings.push({
         code: "W_UNLISTED_CLASS_PRICED_AS_LISTED",
-        message: `${unlisted.map(memberName).join(", ")} ${one ? "has" : "have"} no listed ticker of ${one ? "its" : "their"} own: priced at ${only}, assuming 1-for-1 conversion into the listed class (check the filing)`,
+        message: classes.some((c) => c.ticker)
+          ? `${names.join(", ")} ${one ? "has" : "have"} no listed ticker of ${one ? "its" : "their"} own: priced at ${only} as 1-for-1 with the listed class, because ${evidence.why} (check the filing)`
+          : `the cover's one ticker, ${only}, names no class: ${names.join(" and ")} ${one ? "is" : "are"} priced at ${only} as 1-for-1, because ${evidence.why} (check the filing)`,
         severity: "caution",
       });
     } else
@@ -237,7 +283,9 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
             ? `unlisted share class: ${unlisted[0]} (several listed classes, ${listedTickers.join(", ")}: no single price to use)`
             : manyClasses
               ? `unlisted share class: ${unlisted[0]} (three or more share classes: 1-for-1 conversion can't be assumed)`
-              : `unlisted share class: ${unlisted[0]}`,
+              : evidence && !evidence.ok
+                ? `unlisted share class: ${unlisted[0]} (${evidence.why})`
+                : `unlisted share class: ${unlisted[0]}`,
       );
   }
 
@@ -258,5 +306,67 @@ export function computeShareClasses(input: ShareClassInput): ShareClasses {
     coverClassCount,
     ...(blocker ? { blocker } : {}),
     warnings,
+  };
+}
+
+// §6 (0.5.4): XBRL doesn't tag a conversion ratio, but diluted EPS shows whether the
+// classes share earnings equally. Under ASC 260 classes that share differently report
+// EPS per class, so one diluted EPS for all classes, or the same value for every
+// class, supports pricing an unlisted class 1-for-1. Read from the latest filing, for
+// every duration ending at its period end (quarter and year to date).
+function oneForOneEvidence(
+  input: ShareClassInput,
+  members: readonly string[],
+): { ok: true; why: string } | { ok: false; why: string } {
+  const { latest } = input;
+  const eps = input.facts.filter(
+    (f) =>
+      f.concept === EPS &&
+      f.source === "filing" &&
+      f.filing.accession === latest.accession &&
+      f.unit === "USD/shares" &&
+      f.period.kind === "duration" &&
+      f.period.end === latest.reportDate,
+  );
+  const consolidated = eps.filter(
+    (f) => Object.keys(f.dimensions).length === 0,
+  );
+  const perClass = eps.filter((f) => {
+    const keys = Object.keys(f.dimensions);
+    return keys.length === 1 && keys[0] === CLASS_OF_STOCK_AXIS;
+  });
+  if (perClass.length === 0)
+    return consolidated.length > 0
+      ? { ok: true, why: "the filing reports one diluted EPS for all classes" }
+      : {
+          ok: false,
+          why: "the latest filing reports no diluted EPS for its period, so 1-for-1 conversion can't be checked",
+        };
+  for (const start of new Set(perClass.map((f) => f.period.start))) {
+    const inPeriod = perClass.filter((f) => f.period.start === start);
+    const values = members.map(
+      (m) =>
+        inPeriod.find((f) => f.dimensions[CLASS_OF_STOCK_AXIS] === m)?.value,
+    );
+    if (values.some((v) => v === undefined))
+      return {
+        ok: false,
+        why: "diluted EPS is reported for some classes only, so 1-for-1 conversion can't be checked",
+      };
+    const all = [
+      ...values,
+      ...consolidated
+        .filter((f) => f.period.start === start)
+        .map((f) => f.value),
+    ];
+    if (all.some((v) => v !== all[0]))
+      return {
+        ok: false,
+        why: "the classes report different diluted EPS, so 1-for-1 conversion can't be assumed",
+      };
+  }
+  return {
+    ok: true,
+    why: "the filing reports the same diluted EPS for each class",
   };
 }

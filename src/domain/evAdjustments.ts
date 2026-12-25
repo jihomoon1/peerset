@@ -5,6 +5,7 @@
 
 import {
   faceUnavailableWarning,
+  isNonMonetaryLine,
   lineValue,
   resolveLines,
   sumOf,
@@ -14,12 +15,11 @@ import {
 import { selectFact } from "./factSelection";
 import {
   CONCEPTS,
-  DIVIDEND_LABEL,
+  DIVIDENDS_PAYABLE_LABEL,
   FACE,
   NCI_LIKE_LABEL,
   isTemporaryEquityNci,
   PREFERRED_LIKE_LABEL,
-  SHARE_COUNT_CONCEPT,
   TEMPORARY_EQUITY_BY_LABEL,
 } from "./policy";
 import type {
@@ -83,16 +83,22 @@ function compute(input: BalanceSheetInput, kind: Kind): BalanceSheetItem {
     ) {
       // Totals such as "Total equity including noncontrolling interests" mention
       // the item without being it.
-      // §9 (0.5.0): share counts, per-share amounts and dividends payable are not the
-      // item; a look-alike line with no amount leaves nothing out of EV.
-      if (
-        SHARE_COUNT_CONCEPT.test(line.concept) ||
-        DIVIDEND_LABEL.test(line.label)
-      ) {
+      // §9 (0.5.0, 0.5.4): share counts and per-share amounts (facts in shares or
+      // USD per share) and dividends payable are not the item; a look-alike line with
+      // no amount leaves nothing out of EV.
+      if (isNonMonetaryLine(line, input)) {
         candidates.push({
           line,
           include: false,
-          reason: `share count, per-share or dividend line: not ${kind.noun}`,
+          reason: `share count or per-share line: not ${kind.noun}`,
+        });
+        continue;
+      }
+      if (DIVIDENDS_PAYABLE_LABEL.test(line.label)) {
+        candidates.push({
+          line,
+          include: false,
+          reason: `dividends payable (a liability): not ${kind.noun}`,
         });
         continue;
       }

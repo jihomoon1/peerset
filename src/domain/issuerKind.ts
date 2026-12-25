@@ -1,11 +1,18 @@
 // Issuer kind (methodology §13B, 0.5.0). SIC 6000–6799 mixes banks, lenders and crypto
 // businesses (SoFi, Coinbase and MARA are all SIC 6199), so inside that range the kind
 // comes from the latest filing's own us-gaap facts at the balance-sheet date: bank
-// deposits make a bank, crypto fair value a digital-asset company, and anything else
-// stays Unsupported. Pure: the facts and the date are inputs.
+// deposits make a bank, crypto fair value a digital-asset company, each only when it
+// is a material share of total assets (0.5.4), and anything else stays Unsupported.
+// Pure: the facts and the date are inputs.
 
+import { formatPercent } from "@/lib/format";
 import { selectFact } from "./factSelection";
-import { CONCEPTS, EXCLUDED_SIC_RANGE } from "./policy";
+import {
+  BANK_DEPOSITS_MIN_SHARE,
+  CONCEPTS,
+  DIGITAL_ASSETS_MIN_SHARE,
+  EXCLUDED_SIC_RANGE,
+} from "./policy";
 import type {
   IssuerKind,
   ReportedFinancialFact,
@@ -30,9 +37,27 @@ function positiveAt(
   return undefined;
 }
 
+// The largest of the concepts' consolidated facts above 0 at the date: Deposits is
+// usually the total of the other two, CryptoAssetFairValue of current and noncurrent.
+function largestAt(
+  facts: readonly ReportedFinancialFact[],
+  concepts: readonly string[],
+  date: string,
+): ReportedFinancialFact | undefined {
+  let best: ReportedFinancialFact | undefined;
+  for (const concept of concepts) {
+    const sel = selectFact(facts, concept, { end: date });
+    if (sel.kind === "found" && sel.fact.value > 0)
+      if (!best || sel.fact.value > best.value) best = sel.fact;
+  }
+  return best;
+}
+
 export type IssuerKindResult =
   | { kind: IssuerKind; evidence?: ReportedFinancialFact }
   | { kind: null; reason: UnsupportedReason };
+
+const pct = formatPercent;
 
 export function classifyIssuer(input: {
   sic: string;
@@ -40,26 +65,41 @@ export function classifyIssuer(input: {
   balanceSheetDate: string;
 }): IssuerKindResult {
   if (!inFinancialSicRange(input.sic)) return { kind: "operating" };
-  // A deposit-taking company that also holds crypto is a bank.
-  const deposits = positiveAt(
-    input.facts,
-    CONCEPTS.bankDeposits,
-    input.balanceSheetDate,
-  );
-  if (deposits) return { kind: "bank", evidence: deposits };
-  const crypto = positiveAt(
-    input.facts,
-    CONCEPTS.cryptoFairValue,
-    input.balanceSheetDate,
-  );
-  if (crypto) return { kind: "digitalAsset", evidence: crypto };
-  return {
+  const date = input.balanceSheetDate;
+  const deposits = largestAt(input.facts, CONCEPTS.bankDeposits, date);
+  const crypto = largestAt(input.facts, CONCEPTS.cryptoFairValue, date);
+  const unsupported = (detail: string): IssuerKindResult => ({
     kind: null,
     reason: {
       code: "FINANCIAL_SIC",
-      message: `Financial company (SIC ${input.sic}) without bank deposits or digital assets: PeerSet covers banks and digital-asset companies only`,
+      message: `Financial company (SIC ${input.sic}) without ${detail}: PeerSet covers banks and digital-asset companies only`,
     },
-  };
+  });
+  if (!deposits && !crypto)
+    return unsupported("bank deposits or digital assets");
+  // §13B (0.5.4): the evidence must be a material share of total assets.
+  const assets = positiveAt(input.facts, CONCEPTS.totalAssets, date);
+  if (!assets)
+    return unsupported(
+      `a materiality check: it reports ${deposits ? "bank deposits" : "digital assets"} but no total assets (us-gaap:Assets) at ${date}`,
+    );
+  const share = (f: ReportedFinancialFact) => f.value / assets.value;
+  // A deposit-taking company that also holds crypto is a bank.
+  if (deposits && share(deposits) >= BANK_DEPOSITS_MIN_SHARE)
+    return { kind: "bank", evidence: deposits };
+  if (crypto && share(crypto) >= DIGITAL_ASSETS_MIN_SHARE)
+    return { kind: "digitalAsset", evidence: crypto };
+  const found = [
+    deposits
+      ? `bank deposits are ${pct(share(deposits))} of total assets (a bank needs ${pct(BANK_DEPOSITS_MIN_SHARE)})`
+      : null,
+    crypto
+      ? `digital assets are ${pct(share(crypto))} of total assets (a digital-asset company needs ${pct(DIGITAL_ASSETS_MIN_SHARE)})`
+      : null,
+  ].filter((x) => x !== null);
+  return unsupported(
+    `material bank deposits or digital assets: ${found.join("; ")}`,
+  );
 }
 
 // What the peer index stores per company (§13E): its kind from companyfacts at the

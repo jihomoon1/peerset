@@ -27,7 +27,12 @@ export function computeDigitalAssets(
       metric: {
         status: "missing",
         reason: "balance-sheet face unavailable",
-        warnings: [faceUnavailableWarning(input.face.reason)],
+        warnings: [
+          faceUnavailableWarning(
+            input.face.reason,
+            "digital assets have no tag fallback",
+          ),
+        ],
       },
       lines: [],
       method: "face",

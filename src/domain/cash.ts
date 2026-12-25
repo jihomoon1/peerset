@@ -4,6 +4,7 @@
 
 import {
   faceUnavailableWarning,
+  millions,
   resolveLines,
   sideOf,
   sumOf,
@@ -16,6 +17,7 @@ import {
   CONCEPTS,
   CURRENT_ASSETS_TOTAL,
   FACE,
+  INVESTMENT_LIKE_LABEL,
   RESTRICTED_ONLY_LABEL,
 } from "./policy";
 import type {
@@ -45,6 +47,7 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
   const candidates: { line: FaceLine; include: boolean; reason: string }[] = [];
   const warnings: MetricWarning[] = [];
   const counted = new Set<string>();
+  const investmentRows = new Set<number>();
   let unsupported: MetricUnsupportedReason | undefined;
 
   const { lines: faceLines } = input.face;
@@ -127,11 +130,32 @@ export function computeCash(input: BalanceSheetInput): BalanceSheetItem {
         include: false,
         reason: "looks like cash but its concept is not classified",
       });
+    } else if (
+      currentEnd !== undefined &&
+      line.order < currentEnd &&
+      !line.total &&
+      INVESTMENT_LIKE_LABEL.test(label)
+    ) {
+      // §8 (0.5.4): never silently: a current investment the rules don't count.
+      investmentRows.add(line.order);
+      candidates.push({
+        line,
+        include: false,
+        reason:
+          "current investment line with an unclassified concept: not counted",
+      });
     }
   }
 
   const { lines, unsupported: valueProblem } = resolveLines(candidates, input);
   unsupported ??= valueProblem;
+  for (const l of lines)
+    if (l.order !== null && investmentRows.has(l.order) && l.value)
+      warnings.push({
+        code: "W_INVESTMENT_LINE_NOT_COUNTED",
+        message: `not counted in cash: '${l.label}' ${millions(l.value)} (${l.concept}) sits in current assets but its concept is not a cash or short-term investment concept`,
+        severity: "caution",
+      });
   if (unsupported)
     return {
       metric: { status: "unsupported", reason: unsupported, warnings },

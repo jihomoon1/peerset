@@ -43,6 +43,29 @@ const symbol = (value: string, member?: string) =>
     dimensions: member ? { [AXIS]: member } : {},
   });
 
+const title = (value: string, member?: string) =>
+  textFact({
+    concept: "dei:Security12bTitle",
+    value,
+    start: "2026-01-01",
+    end: "2026-06-30",
+    filing: q2,
+    dimensions: member ? { [AXIS]: member } : {},
+  });
+
+// Diluted EPS in the latest filing for the six months ending at its period end.
+const eps = (value: number, member?: string) =>
+  fact({
+    concept: "us-gaap:EarningsPerShareDiluted",
+    value,
+    start: "2026-01-01",
+    end: "2026-06-30",
+    filing: q2,
+    unit: "USD/shares",
+    source: "filing",
+    dimensions: member ? { [AXIS]: member } : {},
+  });
+
 function input(over: Partial<ShareClassInput>): ShareClassInput {
   return {
     facts: [],
@@ -114,10 +137,10 @@ describe("computeShareClasses", () => {
     });
   });
 
-  it("an unlisted class is priced at the only listed ticker, with a caution (0.5.1)", () => {
+  it("an unlisted class is priced at the only listed ticker, with a caution (0.5.1, 0.5.4)", () => {
     const r = computeShareClasses(
       input({
-        facts: [shares(100, COMMON), shares(20, CLASS_B)],
+        facts: [shares(100, COMMON), shares(20, CLASS_B), eps(1.5)],
         textFacts: [symbol("SYN", COMMON)],
       }),
     );
@@ -132,7 +155,7 @@ describe("computeShareClasses", () => {
       r.warnings.find((w) => w.code === "W_UNLISTED_CLASS_PRICED_AS_LISTED")
         ?.message,
     ).toBe(
-      "Class B has no listed ticker of its own: priced at SYN, assuming 1-for-1 conversion into the listed class (check the filing)",
+      "Class B has no listed ticker of its own: priced at SYN as 1-for-1 with the listed class, because the filing reports one diluted EPS for all classes (check the filing)",
     );
   });
 
@@ -140,12 +163,19 @@ describe("computeShareClasses", () => {
     const CLASS_A = "us-gaap:CommonClassAMember";
     const r = computeShareClasses(
       input({
-        facts: [shares(223, CLASS_A), shares(41, CLASS_B)],
+        facts: [shares(223, CLASS_A), shares(41, CLASS_B), eps(1.5)],
         textFacts: [symbol("SYN")],
       }),
     );
     expect(r.blocker).toBeUndefined();
     expect(r.classes.map((c) => c.pricedAs)).toEqual(["SYN", "SYN"]);
+    // §6 (0.5.4): the cover symbol names no class, so neither class "lacks" one.
+    expect(
+      r.warnings.find((w) => w.code === "W_UNLISTED_CLASS_PRICED_AS_LISTED")
+        ?.message,
+    ).toBe(
+      "the cover's one ticker, SYN, names no class: Class A and Class B are priced at SYN as 1-for-1, because the filing reports one diluted EPS for all classes (check the filing)",
+    );
   });
 
   it("with three or more classes, an unlisted class stays Unsupported (0.5.3)", () => {
@@ -408,5 +438,146 @@ describe("no class silently drops out (methodology-reviewer, M2b)", () => {
         input({ facts: [shares(1_000)], textFacts: [symbol("SYN")] }),
       ).coverClassCount,
     ).toBe(1);
+  });
+});
+
+describe("cover securities by title (§6, 0.5.4)", () => {
+  const PREF = "syn:SeriesAPreferredStockMember";
+  const NOTE = "syn:Notes2028Member";
+  const WARRANT = "syn:WarrantsMember";
+  const listings = [
+    { ticker: "SYN", exchange: "NYSE" },
+    { ticker: "SYN-PA", exchange: "NYSE" },
+    { ticker: "SYN28", exchange: "NYSE" },
+    { ticker: "SYN-WT", exchange: "NYSE" },
+  ];
+
+  it("counts only common stock symbols when SEC also lists preferred, notes and warrants", () => {
+    const r = computeShareClasses(
+      input({
+        facts: [shares(1_000)],
+        textFacts: [
+          symbol("SYN", COMMON),
+          title("Common Stock, $0.01 par value", COMMON),
+          symbol("SYN PrA", PREF),
+          title(
+            "Depositary Shares, each representing a 1/1,000th interest in a share of 5.25% Series A Preferred Stock",
+            PREF,
+          ),
+          symbol("SYN28", NOTE),
+          title("4.125% Senior Notes due 2028", NOTE),
+          symbol("SYN WS", WARRANT),
+          title(
+            "Warrants, each exercisable for one share of Common Stock",
+            WARRANT,
+          ),
+        ],
+        listings: [
+          ...listings,
+          { ticker: "SYNPRA", exchange: "NYSE" },
+          { ticker: "SYNWS", exchange: "NYSE" },
+        ],
+      }),
+    );
+    expect(r.blocker).toBeUndefined();
+    expect(r.coverClassCount).toBe(1);
+    expect(r.classes.map((c) => [c.classMember, c.ticker])).toEqual([
+      ["single", "SYN"],
+    ]);
+  });
+
+  it("stays Unsupported when a second listed symbol has no title to classify it", () => {
+    const r = computeShareClasses(
+      input({
+        facts: [shares(1_000)],
+        textFacts: [
+          symbol("SYN", COMMON),
+          title("Common Stock", COMMON),
+          symbol("SYN-PA", PREF),
+        ],
+        listings,
+      }),
+    );
+    expect(r.blocker).toMatchObject({
+      status: "unsupported",
+      reason: { code: "SHARE_CLASS_MISMATCH" },
+    });
+  });
+
+  it("prices an unlisted class when the other listed symbols are preferred stock (Strategy style)", () => {
+    const CLASS_A = "us-gaap:CommonClassAMember";
+    const r = computeShareClasses(
+      input({
+        facts: [shares(250, CLASS_A), shares(20, CLASS_B), eps(2.5)],
+        textFacts: [
+          symbol("SYN", CLASS_A),
+          title("Class A common stock, par value $0.001 per share", CLASS_A),
+          symbol("SYN-PA", PREF),
+          title("8.00% Series A Perpetual Strike Preferred Stock", PREF),
+        ],
+        listings,
+      }),
+    );
+    expect(r.blocker).toBeUndefined();
+    expect(r.classes.map((c) => [c.classMember, c.ticker, c.pricedAs])).toEqual(
+      [
+        [CLASS_A, "SYN", undefined],
+        [CLASS_B, undefined, "SYN"],
+      ],
+    );
+  });
+});
+
+describe("1-for-1 evidence for an unlisted class (§6, 0.5.4)", () => {
+  const facts = [shares(100, COMMON), shares(20, CLASS_B)];
+  const run = (extra: ReturnType<typeof eps>[]) =>
+    computeShareClasses(
+      input({
+        facts: [...facts, ...extra],
+        textFacts: [symbol("SYN", COMMON)],
+      }),
+    );
+
+  it("prices the class when every class reports the same diluted EPS", () => {
+    const r = run([eps(1.5, COMMON), eps(1.5, CLASS_B)]);
+    expect(r.blocker).toBeUndefined();
+    expect(r.classes.find((c) => c.classMember === CLASS_B)?.pricedAs).toBe(
+      "SYN",
+    );
+    expect(
+      r.warnings.find((w) => w.code === "W_UNLISTED_CLASS_PRICED_AS_LISTED")
+        ?.message,
+    ).toContain("the filing reports the same diluted EPS for each class");
+  });
+
+  it("is Unsupported when the classes report different diluted EPS (not 1-for-1)", () => {
+    const r = run([eps(1.5, COMMON), eps(15, CLASS_B)]);
+    expect(r.blocker).toEqual({
+      status: "unsupported",
+      reason: {
+        code: "UNLISTED_SHARE_CLASS",
+        message: `unlisted share class: ${CLASS_B} (the classes report different diluted EPS, so 1-for-1 conversion can't be assumed)`,
+      },
+    });
+    expect(r.classes.every((c) => c.pricedAs === undefined)).toBe(true);
+  });
+
+  it("is Unsupported when diluted EPS is reported for some classes only", () => {
+    const r = run([eps(1.5, COMMON)]);
+    expect(r.blocker).toMatchObject({
+      status: "unsupported",
+      reason: { code: "UNLISTED_SHARE_CLASS" },
+    });
+  });
+
+  it("is Unsupported when the latest filing reports no diluted EPS for its period", () => {
+    const r = run([]);
+    expect(r.blocker).toEqual({
+      status: "unsupported",
+      reason: {
+        code: "UNLISTED_SHARE_CLASS",
+        message: `unlisted share class: ${CLASS_B} (the latest filing reports no diluted EPS for its period, so 1-for-1 conversion can't be checked)`,
+      },
+    });
   });
 });

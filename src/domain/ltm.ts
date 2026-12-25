@@ -7,6 +7,7 @@ import { addDays, daysBetween } from "./dates";
 import { selectFact, type PeriodKey } from "./factSelection";
 import {
   FISCAL_YEAR_DAYS,
+  PRIOR_YTD_START_OFFSET_DAYS,
   LTM_COMPONENT_SEARCH_DAYS as COMPONENT_SEARCH_DAYS,
   LTM_MIN_ANNUAL_DAYS as MIN_ANNUAL_DAYS,
   LTM_53_WEEK_DAYS as WEEKS_53_DAYS,
@@ -47,8 +48,6 @@ export type LtmResult =
       warnings: MetricWarning[];
       calc?: LTMCalculation; // present when the components were found but a check failed
     };
-
-const YEAR_DAYS = 365;
 
 // Inclusive length: 2025-01-01 to 2025-12-31 is 365 days.
 const lengthDays = (start: string, end: string) => daysBetween(start, end) + 1;
@@ -177,11 +176,14 @@ function findComponents(
           (c) =>
             c.end < ytd.start &&
             lengthDays(c.start, c.end) < MIN_ANNUAL_DAYS &&
-            Math.abs(daysBetween(c.start, ytd.start) - YEAR_DAYS) <=
-              COMPONENT_SEARCH_DAYS,
+            Math.abs(
+              daysBetween(c.start, ytd.start) - PRIOR_YTD_START_OFFSET_DAYS,
+            ) <= COMPONENT_SEARCH_DAYS,
         ),
         (c) =>
-          Math.abs(daysBetween(c.start, ytd.start) - YEAR_DAYS) +
+          Math.abs(
+            daysBetween(c.start, ytd.start) - PRIOR_YTD_START_OFFSET_DAYS,
+          ) +
           Math.abs(lengthDays(c.start, c.end) - lengthDays(ytd.start, ytd.end)),
       )
     : undefined;
@@ -235,8 +237,9 @@ function runChecks(
     {
       name: "prior-ytd-start-offset",
       passed:
-        Math.abs(offset - YEAR_DAYS) <= PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS,
-      detail: `prior-year YTD starts ${p.start}, ${offset} days before ${c.start} (allowed ${YEAR_DAYS} ±${PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS})`,
+        Math.abs(offset - PRIOR_YTD_START_OFFSET_DAYS) <=
+        PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS,
+      detail: `prior-year YTD starts ${p.start}, ${offset} days before ${c.start} (allowed ${PRIOR_YTD_START_OFFSET_DAYS} ±${PRIOR_YTD_START_OFFSET_TOLERANCE_DAYS})`,
     },
     {
       name: "same-concept",
