@@ -199,11 +199,17 @@ export function computeCommonEquity(
     !evidence.text &&
     !(earnings && isUsable(earnings.netIncome) && isUsable(earnings.toCommon))
   )
-    warnings.push({
-      code: "W_INCOME_TO_COMMON_GAP",
-      message: `the filing reports no preferred stock or preferred dividends at ${input.date}, and LTM net income to common isn't available to compare with net income: if preferred stock is carried in paid-in capital, common equity is overstated`,
-      severity: "caution",
-    });
+    // §13D (0.5.4 review): with no preferred on the face, no tagged preferred evidence
+    // and no income test, preferred stock carried in paid-in capital can't be ruled out.
+    return {
+      metric: unsupported(
+        "PREFERRED_NOT_ON_FACE",
+        `the balance sheet shows no preferred stock and the filing tags no preferred dividends or shares at ${input.date}, but LTM net income and net income to common aren't both available to confirm there is none`,
+        warnings,
+      ),
+      lines,
+      method: "face",
+    };
   const inputs: Provenance[] = [equity, ...inEquity.map((l) => l.fact!)];
   return {
     metric: {

@@ -421,14 +421,16 @@ describe("compound dividends-payable labels (§9, 0.5.4 review)", () => {
 });
 
 describe("second review of 0.5.4", () => {
-  it("R1: no preferred evidence and no net income to common gives a caution", () => {
+  it("R1: no preferred evidence and no net income to common is Unsupported", () => {
     const input = sheet([...BANK, EQUITY]);
     const m = computeCommonEquity(input, computePreferred(input), {
       netIncome: ltm(100 * M),
       toCommon: { status: "missing", reason: "not tagged", warnings: [] },
     }).metric;
-    expect(m.status).toBe("derived");
-    expect(m.warnings.map((w) => w.code)).toContain("W_INCOME_TO_COMMON_GAP");
+    expect(m).toMatchObject({
+      status: "unsupported",
+      reason: { code: "PREFERRED_NOT_ON_FACE" },
+    });
   });
 
   it("R3: ShortTermInvestments next to one of its parts is Unsupported", () => {

@@ -336,13 +336,22 @@ describe("bank equity (§13D)", () => {
 
   it("notes when there is no preferred line and subtracts nothing", () => {
     const input = sheet(ASSETS, [EQUITY[0], EQUITY[1], EQUITY[3]]);
-    const ce = computeCommonEquity(input, computePreferred(input));
+    const ni = {
+      status: "derived" as const,
+      value: 100 * M,
+      unit: "USD" as const,
+      period: { kind: "duration" as const, start: "2025-10-01", end: DATE },
+      formula: "test",
+      inputs: [],
+      warnings: [],
+    };
+    // §13D (0.5.4): equal LTM net income and net income to common: no preferred.
+    const ce = computeCommonEquity(input, computePreferred(input), {
+      netIncome: ni,
+      toCommon: ni,
+    });
     expect(value(ce.metric)).toBe(1_250 * M);
-    // §13D (0.5.4): no LTM earnings passed here, so the income test can't run.
-    expect(codes(ce.metric)).toEqual([
-      "W_NO_PREFERRED_LINE",
-      "W_INCOME_TO_COMMON_GAP",
-    ]);
+    expect(codes(ce.metric)).toEqual(["W_NO_PREFERRED_LINE"]);
   });
 
   it("deducts a servicing-rights intangible line whole, with a caution", () => {
