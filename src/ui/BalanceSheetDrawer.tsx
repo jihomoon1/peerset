@@ -77,7 +77,7 @@ export function BalanceSheetDrawer({
               href={statement.url}
               target="_blank"
               rel="noreferrer"
-              className="link"
+              className="text-accent underline underline-offset-2"
             >
               {statement.name}
             </a>

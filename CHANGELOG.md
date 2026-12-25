@@ -9,7 +9,6 @@ PeerSet was built in milestones, one pull request each. Before 1.0.0 the app ver
 - **Methodology 0.5.2:** two more available-for-sale concepts count as cash investments; a combined goodwill-and-intangibles line next to other goodwill lines makes tangible common equity Unsupported.
 - **Methodology 0.5.3:** bank equity is Unsupported when preferred stock is not visible on the balance sheet or an intangible total sits beside its parts, and flagged when no goodwill line exists; an unlisted class is priced as listed only when there are no more than two classes.
 - Home page, workbench, price-key guide, export options and remembered prices.
-- **UI redesign (layout and presentation only, no number changes):** new visual system in blueprint §6 (grey canvas with white sheets, ink-navy header and table header, highlighter target row, sentence-case headings, dark mode on every page); price-bar status line that keeps autofill progress and unused pasted lines visible while the panel is closed; "Copy link to this analysis"; "Skip to content", "Jump to" and "Skip past the table" links; a peer-loading progress bar and skeleton rows; contents list on `/methodology`.
 - **Fixes:** digital-asset lines that show no amount are Missing, not 0; a bank target gets no implied EV valuation.
 - **Coverage scripts:** `scripts/measure-peers.ts` and `scripts/measure-coverage.ts`.
 - **Maintenance:** Next.js 16.4.6 and fast-xml-parser 5.12.1 (security advisories); `E2E_PORT` for the browser tests.

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { METHODOLOGY_VERSION } from "@/domain/policy";
-import { headingId, renderMethodology } from "@/lib/methodologyDoc";
+import { renderMethodology } from "@/lib/methodologyDoc";
 import { METHODOLOGY_SOURCE_URL } from "@/lib/site";
 
 // /methodology (M6 step 5): docs/methodology.md, rendered at build time so the page
@@ -32,66 +32,36 @@ export default function MethodologyPage() {
     "utf8",
   );
   const { html } = renderMethodology(doc);
-  // The document's numbered sections ("## 7. Debt"), for the contents list. Their
-  // titles are unique, so each id is the plain heading id.
-  const sections = [...doc.matchAll(/^## (.+)$/gm)].map((m) => {
-    const text = m[1].replace(/`/g, "");
-    return { id: headingId(text), text };
-  });
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-8 lg:py-14">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
       <section
         aria-labelledby="summary-heading"
-        className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        className="flex flex-col gap-2 border-b border-rule pb-6"
       >
-        <div className="flex flex-col gap-3">
-          <h1
-            id="summary-heading"
-            className="font-display text-[2.25rem] leading-tight font-bold tracking-[-0.025em] sm:text-[3rem]"
-          >
-            How PeerSet calculates
-          </h1>
-          <p className="text-[13px] text-muted">
-            The short version first, then the full definitions (methodology{" "}
-            {METHODOLOGY_VERSION}). Source:{" "}
-            <a href={METHODOLOGY_SOURCE_URL} className="link">
-              docs/methodology.md on GitHub
-            </a>
-            .
-          </p>
-        </div>
-        <ul className="sheet flex flex-col divide-y divide-rule px-5 text-[15px] leading-relaxed">
+        <h1 id="summary-heading" className="text-xl font-semibold">
+          How PeerSet calculates
+        </h1>
+        <ul className="flex max-w-3xl list-disc flex-col gap-1.5 pl-5 text-sm">
           {SUMMARY.map((s) => (
-            <li key={s} className="py-3">
-              {s}
-            </li>
+            <li key={s}>{s}</li>
           ))}
         </ul>
+        <p className="text-[13px] text-muted">
+          The full definitions follow (methodology {METHODOLOGY_VERSION}).
+          Source:{" "}
+          <a
+            href={METHODOLOGY_SOURCE_URL}
+            className="text-accent underline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            docs/methodology.md on GitHub
+          </a>
+          .
+        </p>
       </section>
-      <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav
-          aria-label="Methodology sections"
-          className="text-[13px] lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
-        >
-          <p className="mb-2 font-semibold">Sections</p>
-          <ol className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-1">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="block rounded-sm py-0.5 text-muted hover:text-foreground hover:underline"
-                >
-                  {s.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <article
-          className="methodology-doc sheet min-w-0 px-5 py-6 sm:px-8"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-      </div>
+      <article
+        className="methodology-doc"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
     </main>
   );
 }

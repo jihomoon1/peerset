@@ -46,8 +46,7 @@ const LIMITS = [
 ];
 
 const WRAP = "mx-auto w-full max-w-[1600px] px-4 sm:px-8";
-const H2 =
-  "font-display text-3xl font-semibold tracking-[-0.02em] sm:text-[2.5rem] sm:leading-tight";
+const H2 = "font-display text-4xl font-medium tracking-[-0.01em] sm:text-5xl";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-accent";
 
 function Source({
@@ -74,7 +73,7 @@ function Source({
   );
 }
 
-const CASE = "flex flex-col gap-4 rounded-lg border border-rule bg-surface p-5";
+const CASE = "flex flex-col gap-4 border-t-2 border-foreground pt-4";
 const LEDGER = "w-full border-collapse text-[13px] tabular-nums";
 const LINE = "border-b border-rule";
 const CELL = "py-2 pr-3 text-left font-normal";
@@ -84,7 +83,7 @@ function CarrierCase() {
   const c = ev.carrier;
   return (
     <article aria-labelledby="carrier-heading" className={CASE}>
-      <h3 id="carrier-heading" className="font-display text-2xl font-semibold">
+      <h3 id="carrier-heading" className="font-display text-2xl font-medium">
         One company, two totals for debt
       </h3>
       <p className="max-w-xl text-[15px] leading-snug">
@@ -107,7 +106,7 @@ function CarrierCase() {
               <td className={NUM}>{formatMillions(l.value)}</td>
             </tr>
           ))}
-          <tr className="border-t-2 border-rule-strong font-bold">
+          <tr className="border-t-2 border-foreground font-bold">
             <th scope="row" className="py-2 pr-3 text-left">
               = Balance sheet lines
             </th>
@@ -143,7 +142,7 @@ function WatscoCase() {
   const w = ev.watsco;
   return (
     <article aria-labelledby="watsco-heading" className={CASE}>
-      <h3 id="watsco-heading" className="font-display text-2xl font-semibold">
+      <h3 id="watsco-heading" className="font-display text-2xl font-medium">
         A debt tag on a line that is mostly leases
       </h3>
       <p className="max-w-xl text-[15px] leading-snug">
@@ -174,7 +173,7 @@ function WatscoCase() {
             </th>
             <td className={NUM}>{formatMillions(w.counted.value)}</td>
           </tr>
-          <tr className="border-t-2 border-rule-strong">
+          <tr className="border-t-2 border-foreground">
             <th scope="row" className={CELL}>
               = Debt read by tag alone
             </th>
@@ -208,11 +207,11 @@ export default function About() {
         <div className="flex flex-col items-start gap-6">
           <h1
             id="about-heading"
-            className="font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-[4.25rem]"
+            className="font-display text-5xl leading-[1.05] font-bold tracking-[-0.02em] sm:text-7xl"
           >
-            Comps you can check.
+            Comps you can <span className="text-accent">check.</span>
           </h1>
-          <p className="max-w-2xl text-lg leading-snug text-muted">
+          <p className="max-w-2xl text-lg leading-snug">
             Building trading comps by hand means opening each peer&apos;s 10-K
             and 10-Q, rebuilding last-twelve-month numbers, and pulling debt,
             cash and share counts from every filing. PeerSet does that first
@@ -220,7 +219,7 @@ export default function About() {
           </p>
           <Link
             href="/"
-            className="inline-flex h-11 items-center rounded-sm bg-accent px-5 text-[15px] font-semibold text-background hover:brightness-110"
+            className="bg-accent px-6 py-2.5 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Try a ticker
           </Link>
@@ -279,11 +278,11 @@ export default function About() {
         <h2 id="value-heading" className={H2}>
           What makes it different
         </h2>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
           {VALUE.map(([title, body]) => (
             <li
               key={title}
-              className="flex flex-col gap-2 rounded-lg border border-rule bg-background p-5"
+              className="flex flex-col gap-2 border-t-2 border-foreground py-4"
             >
               <h3 className="text-[15px] font-semibold">{title}</h3>
               <p className="text-[15px] leading-snug">{body}</p>
@@ -292,10 +291,7 @@ export default function About() {
         </ul>
       </section>
 
-      <section
-        aria-labelledby="limits-heading"
-        className="border-t border-rule bg-background"
-      >
+      <section aria-labelledby="limits-heading" className="bg-surface">
         <div
           className={`${WRAP} grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-16`}
         >
@@ -306,7 +302,7 @@ export default function About() {
             {LIMITS.map((l) => (
               <li
                 key={l}
-                className="border-t border-rule py-3 text-[15px] leading-snug first:border-t-0 first:pt-0"
+                className="border-t border-foreground py-3 text-[15px] leading-snug"
               >
                 {l}
               </li>

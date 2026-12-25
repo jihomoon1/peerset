@@ -1,363 +1,166 @@
 @import "tailwindcss";
 
-/* Blueprint §6 visual system (redesign, December 2026).
-   - The page is a cool grey canvas; working surfaces (the comps table, panels,
-     drawers) are white sheets with a hairline border and a small radius.
-   - Ink navy carries structure: the site header and the table's header row.
-   - One interactive color (cobalt): links, buttons, focus rings.
-   - The target is marked like an analyst marks a printout: a highlighter band.
-   - Burnt orange only for warnings, red only for errors. Status is never carried
-     by color alone.
-   - Shadows only on things that float above the page (drawers, popovers). No
-     gradients. Motion only answers an action, and stops under reduced motion.
-   `.band` re-points the tokens to ink navy, so anything inside adapts. */
+/* Blueprint §6 visual system: black and white with one accent (cobalt), amber only
+   for warnings, red only for errors, no gradients or shadows. `.band` is a black
+   section; it re-points the tokens, so anything inside adapts without its own colors. */
 :root {
-  --canvas: #f2f4f7;
   --background: #ffffff;
-  --foreground: #0f1729;
-  --muted: #535e6e;
-  --rule: #dbe0e7;
-  --rule-strong: #a9b3c1;
-  --surface: #eef1f5;
-  --accent: #2742c9;
-  --accent-soft: #e8ecfc;
-  --target: #fff0a3;
-  --target-edge: #e3c42a;
-  --warn: #973a0c;
-  --warn-bg: #fdebdc;
-  --error: #b42318;
-  --error-bg: #fdecea;
-  --navy: #0f1b3a;
-  color-scheme: light;
+  --foreground: #0a0a0a;
+  --muted: #5b6470;
+  --rule: #e1e3e8;
+  --surface: #f5f5f7;
+  --accent: #1a3ce0;
+  --target: #eef1fe;
+  --warn: #7a4f00;
+  --warn-bg: #fff6e0;
+  --error: #a4161a;
+  --error-bg: #fdecec;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0a0f19;
-    --background: #111827;
-    --foreground: #e7ebf2;
-    --muted: #9ca7b9;
-    --rule: #253045;
-    --rule-strong: #3d4a63;
-    --surface: #182133;
-    --accent: #93a6ff;
-    --accent-soft: #1c2752;
-    --target: #3a3312;
-    --target-edge: #b8981c;
-    --warn: #f5a35f;
-    --warn-bg: #33200f;
-    --error: #ff8f84;
-    --error-bg: #3a1715;
-    --navy: #060b15;
-    color-scheme: dark;
+    --background: #0f1114;
+    --foreground: #e6e8eb;
+    --muted: #a0a8b3;
+    --rule: #2a2f36;
+    --surface: #171a1f;
+    --accent: #93a8ff;
+    --target: #1a2042;
+    --warn: #f0c060;
+    --warn-bg: #2b2210;
+    --error: #ff8a8a;
+    --error-bg: #2d1414;
   }
 }
 
 .band {
-  --background: var(--navy);
-  --canvas: var(--navy);
+  --background: #0a0a0a;
   --foreground: #ffffff;
-  --muted: #aeb9d0;
-  --rule: #2d3c63;
-  --rule-strong: #4a5b86;
-  --surface: #1a2a52;
+  --muted: #a8aeb8;
+  --rule: #33373e;
+  --surface: #1c1e22;
   --accent: #ffffff;
-  --accent-soft: #1a2a52;
-  --warn: #f5b26f;
-  --warn-bg: #33200f;
-  --error: #ff9a90;
-  --error-bg: #3a1715;
+  --warn: #f0c060;
+  --warn-bg: #2b2210;
+  --error: #ff8a8a;
+  --error-bg: #2d1414;
   background: var(--background);
   color: var(--foreground);
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
   --color-target: var(--target);
-  --color-target-edge: var(--target-edge);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-error: var(--error);
   --color-error-bg: var(--error-bg);
-  --color-navy: var(--navy);
   --font-sans: var(--font-inter);
   --font-display: var(--font-inter-tight);
-  --radius-sm: 4px;
+  --radius-sm: 0px;
 }
 
-@layer base {
-  html {
-    scroll-padding-top: 4.5rem; /* jump links land below the sticky as-of strip */
-  }
-
-  body {
-    background: var(--canvas);
-    color: var(--foreground);
-    font-family: var(--font-inter), system-ui, sans-serif;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html:focus-within {
-      scroll-behavior: smooth;
-    }
-  }
-
-  /* Keyboard focus: one ring everywhere, drawn outside the control. */
-  :where(
-    a,
-    button,
-    input,
-    select,
-    textarea,
-    summary,
-    [tabindex]
-  ):focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-@layer components {
-  /* A white working surface on the canvas. */
-  .sheet {
-    background: var(--background);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-  }
+/* A section heading: heavy top rule, small uppercase label. */
+.section-bar {
+  border-top: 2px solid var(--foreground);
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
-  /* A section heading: sentence case, display face, with a short rule under it. */
-  .section-bar {
-    font-family: var(--font-inter-tight), system-ui, sans-serif;
-    font-size: 1.1875rem; /* 19px */
-    line-height: 1.5rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-  }
-
-  /* The heading of a sheet inside a section. */
-  .block-title {
-    font-family: var(--font-inter-tight), system-ui, sans-serif;
-    font-size: 0.9375rem; /* 15px */
-    line-height: 1.25rem;
-    font-weight: 650;
-  }
-
-  /* Buttons and inputs share one height and radius. */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    min-height: 2rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 4px;
-    border: 1px solid var(--rule-strong);
-    background: var(--background);
-    color: var(--foreground);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .btn:hover {
-    background: var(--surface);
-  }
-  .btn-primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--background);
-  }
-  .btn-primary:hover {
-    background: var(--accent);
-    filter: brightness(1.08);
-  }
-  .btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-    filter: none;
-  }
-  .btn-sm {
-    min-height: 1.625rem;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.75rem;
-  }
-  .field {
-    min-height: 2rem;
-    border-radius: 4px;
-    border: 1px solid var(--rule-strong);
-    background: var(--background);
-    color: var(--foreground);
-    padding: 0.25rem 0.5rem;
-  }
-  .link {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-thickness: 1px;
-  }
-  .link:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  /* "Skip to" links: off screen until they get keyboard focus. */
-  .skip-link {
-    position: absolute;
-    left: 0.75rem;
-    top: 0.5rem;
-    z-index: 50;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-radius: 4px;
-    background: var(--accent);
-    color: var(--background);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-  .skip-link:focus {
-    width: auto;
-    height: auto;
-    clip-path: none;
-    padding: 0.5rem 0.875rem;
-  }
-
-  /* The target row's highlighter band. */
-  .marker {
-    background: var(--target);
-  }
-
-  /* Loading placeholders. They shimmer only when motion is allowed. */
-  .skeleton {
-    display: block;
-    height: 0.625rem;
-    border-radius: 3px;
-    background: var(--surface);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .skeleton {
-      background:
-        linear-gradient(
-            90deg,
-            transparent 0%,
-            color-mix(in srgb, var(--background) 70%, transparent) 50%,
-            transparent 100%
-          )
-          0 0 / 200% 100% no-repeat,
-        var(--surface);
-      animation: skeleton-sweep 1.6s linear infinite;
-    }
-    .progress-fill {
-      transition: width 300ms ease-out;
-    }
-  }
-  @keyframes skeleton-sweep {
-    from {
-      background-position: 150% 0;
-    }
-    to {
-      background-position: -50% 0;
-    }
-  }
-
-  /* /methodology: the rendered docs/methodology.md (M6). Wide tables scroll inside the
+/* /methodology: the rendered docs/methodology.md (M6). Wide tables scroll inside the
    article so the page never scrolls sideways on a phone. */
-  .methodology-doc {
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-  .methodology-doc h2:first-child {
-    font-family: var(--font-inter-tight), system-ui, sans-serif;
-    font-size: 1.5rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    margin: 0 0 0.75rem;
-  }
-  .methodology-doc h3 {
-    font-family: var(--font-inter-tight), system-ui, sans-serif;
-    font-size: 1.1875rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    margin: 2.5rem 0 0.75rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-    scroll-margin-top: 1rem;
-  }
-  .methodology-doc h4 {
-    font-size: 0.9375rem;
-    font-weight: 650;
-    margin: 1.5rem 0 0.5rem;
-    scroll-margin-top: 1rem;
-  }
-  .methodology-doc p,
-  .methodology-doc ul,
-  .methodology-doc ol,
-  .methodology-doc blockquote {
-    margin: 0 0 0.875rem;
-    max-width: 44rem;
-  }
-  .methodology-doc ul {
-    list-style: disc;
-    padding-left: 1.25rem;
-  }
-  .methodology-doc ol {
-    list-style: decimal;
-    padding-left: 1.25rem;
-  }
-  .methodology-doc li {
-    margin: 0.3rem 0;
-  }
-  .methodology-doc a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .methodology-doc strong {
-    font-weight: 650;
-  }
-  .methodology-doc code {
-    font-size: 0.8em;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    padding: 0 0.25rem;
-  }
-  .methodology-doc pre {
-    overflow-x: auto;
-    background: var(--surface);
-    border-radius: 6px;
-    padding: 0.75rem;
-    margin: 0 0 0.875rem;
-  }
-  .methodology-doc table {
-    display: block;
-    overflow-x: auto;
-    border-collapse: collapse;
-    margin: 0 0 1.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-  .methodology-doc th,
-  .methodology-doc td {
-    border-bottom: 1px solid var(--rule);
-    padding: 0.4rem 0.75rem 0.4rem 0;
-    text-align: left;
-    vertical-align: top;
-    overflow-wrap: normal;
-    min-width: 6rem;
-  }
-  .methodology-doc th {
-    border-bottom: 1px solid var(--rule-strong);
-    font-weight: 650;
-  }
+.methodology-doc {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.methodology-doc h2:first-child {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+.methodology-doc h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 2rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 1rem;
+}
+.methodology-doc h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+  scroll-margin-top: 1rem;
+}
+.methodology-doc p,
+.methodology-doc ul,
+.methodology-doc ol,
+.methodology-doc blockquote {
+  margin: 0 0 0.75rem;
+  max-width: 48rem;
+}
+.methodology-doc ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.methodology-doc ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.methodology-doc li {
+  margin: 0.25rem 0;
+}
+.methodology-doc a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.methodology-doc code {
+  font-size: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0 0.2rem;
+}
+.methodology-doc pre {
+  overflow-x: auto;
+  background: var(--surface);
+  padding: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.methodology-doc table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+}
+.methodology-doc th,
+.methodology-doc td {
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+  min-width: 6rem;
+}
+.methodology-doc th {
+  background: var(--surface);
+  font-weight: 600;
 }
