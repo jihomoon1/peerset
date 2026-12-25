@@ -70,13 +70,13 @@ export function ValuationBlock({
   return (
     <section
       aria-labelledby="valuation-heading"
-      className="flex flex-col gap-3"
+      className="sheet flex flex-col gap-3 p-4"
     >
-      <h2 id="valuation-heading" className="section-bar">
+      <h3 id="valuation-heading" className="block-title">
         Valuation
-      </h2>
+      </h3>
 
-      <table className="w-full max-w-2xl border-collapse text-[13px] tabular-nums">
+      <table className="w-full border-collapse text-[13px] tabular-nums">
         <caption className="mb-1 text-left text-muted">
           Market cap and EV in USD millions; multiples on LTM financials.
         </caption>
@@ -100,7 +100,7 @@ export function ValuationBlock({
             const cautions = m.warnings.filter((w) => w.severity === "caution");
             const valueClass =
               d.kind === "value"
-                ? ""
+                ? "text-accent"
                 : d.kind === "needs-price"
                   ? "text-warn"
                   : "text-muted";
@@ -119,7 +119,7 @@ export function ValuationBlock({
                         opener.current = e.currentTarget;
                         setOpen(true);
                       }}
-                      className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent ${valueClass}`}
+                      className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${valueClass}`}
                     >
                       {d.text}
                     </button>

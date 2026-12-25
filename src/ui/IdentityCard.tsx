@@ -59,9 +59,12 @@ export function IdentityCard({
   return (
     <section
       aria-labelledby="identity-card-heading"
-      className="flex max-w-xl flex-col gap-2 border border-rule bg-surface px-4 py-3"
+      className="sheet mt-2 flex max-w-xl flex-col gap-2.5 px-4 py-4"
     >
-      <h2 id="identity-card-heading" className="text-base font-semibold">
+      <h2
+        id="identity-card-heading"
+        className="font-display text-[17px] font-semibold"
+      >
         {identity.name}
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px]">
@@ -83,7 +86,7 @@ export function IdentityCard({
       {identity.support.supported ? (
         <Link
           href={`/c/${encodeURIComponent(ticker)}`}
-          className="self-start rounded-sm bg-accent px-3 py-1 text-[13px] font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="btn btn-primary self-start text-[13px]"
         >
           <AnalyzeLabel ticker={ticker} latest={latest} />
         </Link>

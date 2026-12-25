@@ -98,11 +98,11 @@ export function TickerSearch({
         onChange={(e) => setValue(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${compact ? "w-28 border-rule px-2 py-1" : "w-64 border-foreground px-3 py-2.5 text-base"} rounded-sm border bg-background uppercase placeholder:normal-case focus-visible:outline-2 focus-visible:outline-accent`}
+        className={`${compact ? "h-8 w-28 border-rule-strong bg-surface px-2" : "h-12 w-64 border-rule-strong bg-background px-3 text-base"} rounded-sm border uppercase placeholder:text-muted placeholder:normal-case`}
       />
       <button
         type="submit"
-        className={`${compact ? "px-3 py-1" : "px-6 py-2.5 text-base"} rounded-sm bg-accent font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+        className={`${compact ? "h-8 px-3" : "h-12 px-6 text-base"} rounded-sm bg-accent font-semibold text-background hover:brightness-110`}
       >
         {lookup ? "Look up" : "Analyze"}
       </button>

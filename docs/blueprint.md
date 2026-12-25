@@ -133,13 +133,13 @@ The main screen is a dense, desktop-first workbench: as-of strip, price bar, the
 
 | Region | Position | Contents | Behavior |
 | --- | --- | --- | --- |
-| Header | Top, 56 px, sticky | Wordmark, ticker search, current company, Export button | Export disabled until at least one valid row exists |
+| Header | Top, 56 px, ink navy | Wordmark, "Why PeerSet" and "Methodology" links (always visible, never behind a menu), ticker search, Export button | Export disabled until at least one valid row exists |
 | As-of strip | Under header, sticky | Prices as of · financials LTM through · shares as of · data pulled at | Each item opens its explanation |
 | Target summary | Full width, below the peer panel (the identity line stays at the top) | Identity line (name, ticker, CIK, SIC, FYE, exchange); Operating block; Balance sheet block; Valuation block (results only; the target's price boxes are in the price bar) | "View calculations" opens the drawer on EBITDA |
-| Prices | Full width, above the comps table | Shared price date, the target's price boxes, and one button that opens the paste box and price autofill with the visitor's own key | Apply to every row of the table. Prices are remembered in the visitor's own browser and put back into empty price boxes on a later visit (approved by Jiho, November 2026): a typed price with the date it was entered under, a key-filled close until the next close is published (`docs/licensing.md`). A price in the link wins; "Forget key" clears them |
-| Comps table | Full width | Target row, peer rows, stats rows | Sort, click cells, enter prices |
+| Prices | Full width, above the comps table | Shared price date, the target's price boxes, one button that opens the paste box and price autofill with the visitor's own key, and "Copy link to this analysis" (the URL already carries the peer set and prices). While the panel is closed, a status line under the bar keeps autofill progress, its summary and unused pasted lines in view | Apply to every row of the table. Prices are remembered in the visitor's own browser and put back into empty price boxes on a later visit (approved by Jiho, November 2026): a typed price with the date it was entered under, a key-filled close until the next close is published (`docs/licensing.md`). A price in the link wins; "Forget key" clears them |
+| Comps table | Full width | Heading with "Jump to" links (Implied valuation, Peers, Company detail), loading status, target row, peer rows, stats rows | Sort, click cells, enter prices. A "Skip past the table" link appears on keyboard focus before the first cell |
 | Peer panel | Full width, below the comps table and implied valuation, collapsible (changed from a 320 px left rail, approved by Jiho, November 2026) | Suggested peers with reasons in columns, add box, removed list, excluded list, count | Changes re-run stats only |
-| Provenance drawer | Right overlay, 440 px | Formula, inputs, concept, period, accession, filing link, status, warnings | Modal dialog; Esc closes |
+| Provenance drawer | Right overlay, 460 px | Formula, inputs, concept, period, accession, filing link, status, warnings | Modal dialog; Esc closes |
 | Footer | Bottom | Disclaimer, data attributions, GitHub link, app and methodology versions |  |
 
 ### Comps table
@@ -147,18 +147,22 @@ The main screen is a dense, desktop-first workbench: as-of strip, price bar, the
 Columns, in order: Company · Ticker · Fin. through · Price · Market cap · EV · LTM revenue · LTM EBITDA · EBITDA margin · EV/Revenue · EV/EBITDA · P/E. Money columns are in USD millions, labeled in the header.
 
 - **Numbers:** right-aligned, tabular figures. Millions to one decimal with thousands separators. Multiples one decimal plus "x". Percentages one decimal. Negatives in parentheses.
-- **Target row:** pinned at top through any sort, accent left border, "Target" tag. Excluded from stats by default.
+- **Target row:** pinned at top through any sort, highlighter band with a darker left edge, "Target" tag. Excluded from stats by default.
 - **Stats rows:** Mean, Median, High, Low, n — below a rule, never sorted. n is counted per column.
-- **Sticky:** header row and the Company column.
+- **Sticky:** header row and the Company column. Header labels may wrap to two lines so the twelve columns fit at 1280 px.
 - **Long names:** truncated with an ellipsis; full name on hover and in the drawer.
 - **Cell states:** value · "NM" in secondary color with a tooltip saying why · "—" unavailable · "Unsupported" with an icon. A small dot marks values parsed from the filing because companyfacts was behind.
 - **Sorting:** header buttons with `aria-sort`; stable sort; the target and stats rows stay put.
 
 ### Visual system
 
-- Black and white with one accent (cobalt) for the target, focus rings and primary buttons. Amber only for warnings, red only for errors. Status is never carried by color alone.
-- Inter with tabular numerals, 13 px table text, 32 px rows, subtle row separators, no zebra striping on screen. Inter Tight for large headings. Square corners; section headings are a heavy rule over a small uppercase label; black bands for the site header, table header and home-page explainer.
-- No gradients or shadows. The home page may have a hero (approved by Jiho, November 2026); every other screen has none and reads like a banking workbook, not a startup homepage.
+Revised December 25, 2026 (bolder redesign approved by Jiho; replaces "black and white with one cobalt accent, no gradients or shadows"). Credibility over decoration: it should still read like an analyst's workpaper, not a startup homepage.
+
+- **Color.** A cool grey canvas (`#f2f4f7`) with white working sheets (the comps table, panels, drawers) and ink text (`#0f1729`). Ink navy (`#0f1b3a`) carries structure: the site header, the comps table's header row and a few emphasis bands. One interactive color, cobalt (`#2742c9`), for links, buttons and focus rings. The target is marked with a highlighter yellow (`#fff0a3`), the way an analyst marks a printout; the same marker shows the result of a traced number (home page, drawer headline). Burnt orange (`#973a0c`) only for warnings, red (`#b42318`) only for errors. Status is never carried by color alone. Every color is a token in `src/app/globals.css` with a dark-mode value (`prefers-color-scheme: dark`); WCAG AA contrast in both.
+- **Type.** Inter for text and numbers (tabular numerals in every table), Inter Tight for headings; both self-hosted by `next/font`. Scale: 12, 13 (table and controls), 15 (body), 19 (section headings), 22–36 (page and company titles), up to 68 px for the home and reading-page headlines. Sentence case everywhere; no all-caps labels. 32 px table rows, subtle row separators, no zebra striping.
+- **Shape and depth.** Radius by hierarchy: 4 px controls, 8 px sheets, round only for step numbers and the "Who it's for" picker. Hairline borders separate sheets; shadows only on things that float above the page (drawers, popovers). No gradients except the loading shimmer.
+- **Motion.** Only in answer to an action or to show progress (loading bar, skeleton shimmer, smooth jump-link scrolling). Nothing moves text. All of it stops under `prefers-reduced-motion`.
+- **Layout.** The home page and the reading pages (Why PeerSet, price key, methodology) may open with a large headline beside real content (search plus a traced number); nothing decorative pushes the content below the first screen. On `/c/[ticker]` the comps table comes first and the target row is visible without scrolling at 1280 × 850.
 
 ### UX states
 
@@ -167,7 +171,7 @@ Columns, in order: Company · Ticker · Fin. through · Price · Market cap · E
 | No ticker yet | Search box, examples, one-line explanation |
 | Invalid ticker | Inline: "No SEC-registered company uses XYZ" |
 | Valid, not analyzed | Company identity card with "Analyze" |
-| Loading | Skeleton rows plus a progress line naming the filing being read |
+| Loading | A progress line naming the filing being read, a bar for peers done, a note that each peer can take up to a minute, and skeleton cells in each loading peer's row |
 | Target unsupported | Reason in one sentence (e.g. "Reports in EUR"), and what PeerSet would need |
 | SEC data incomplete | Values shown where valid; the missing metric shows "—" with the reason; dependent multiples withheld |
 | Price missing | Price input highlighted; valuation cells say "Needs price" |
@@ -182,7 +186,7 @@ Columns, in order: Company · Ticker · Fin. through · Price · Market cap · E
 ### Accessibility
 
 - A real `<table>` with `<th scope>`, captions and column definitions linked from headers.
-- Every control reachable by keyboard; visible focus rings; drawer is a dialog with focus trap and Esc.
+- Every control reachable by keyboard; visible focus rings; drawer is a dialog with focus trap and Esc. A "Skip to content" link starts every page; the results page adds "Jump to" links and "Skip past the table".
 - WCAG AA contrast; warnings written in words, not only color; `aria-busy` while loading.
 - Checked automatically with axe in Playwright (section 16).
 

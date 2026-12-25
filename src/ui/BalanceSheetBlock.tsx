@@ -33,12 +33,15 @@ export function BalanceSheetBlock({ f }: { f: CompanyFundamentals }) {
   }, [open]);
 
   return (
-    <section aria-labelledby="balance-heading" className="flex flex-col gap-2">
-      <h2 id="balance-heading" className="section-bar">
+    <section
+      aria-labelledby="balance-heading"
+      className="sheet flex flex-col gap-3 p-4"
+    >
+      <h3 id="balance-heading" className="block-title">
         {f.kind === "bank"
           ? "Balance sheet (equity)"
           : "Balance sheet (for EV)"}
-      </h2>
+      </h3>
       <table className="w-full max-w-2xl border-collapse text-[13px] tabular-nums">
         <caption className="mb-1 text-left text-muted">
           At {formatDate(f.balanceSheet.date)}, from the balance sheet of the
@@ -80,8 +83,8 @@ export function BalanceSheetBlock({ f }: { f: CompanyFundamentals }) {
                       opener.current = e.currentTarget;
                       setOpen(key);
                     }}
-                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent ${
-                      d.kind === "value" ? "" : "text-muted"
+                    className={`rounded-sm px-1 underline decoration-dotted underline-offset-4 hover:bg-accent-soft ${
+                      d.kind === "value" ? "text-accent" : "text-muted"
                     }`}
                   >
                     {d.text}

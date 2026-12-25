@@ -12,31 +12,27 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-14 sm:px-8">
       <section
         role="alert"
-        className="max-w-xl border border-error/40 bg-error-bg px-4 py-3"
+        className="sheet flex max-w-2xl flex-col gap-2 border-l-4 border-l-error px-5 py-4"
       >
-        <h1 className="text-base font-semibold text-error">
+        <h1 className="font-display text-[22px] font-semibold text-error">
           Something went wrong
         </h1>
-        <p className="mt-1 text-sm">
+        <p className="text-[15px] leading-snug">
           PeerSet couldn&apos;t show this page. Try again, or start over from
           the home page.
         </p>
         {error.digest && (
-          <p className="mt-1 text-xs text-muted">Reference {error.digest}</p>
+          <p className="text-xs text-muted">Reference {error.digest}</p>
         )}
       </section>
-      <p className="flex gap-4 text-sm">
-        <button
-          type="button"
-          onClick={reset}
-          className="text-accent underline focus-visible:outline-2 focus-visible:outline-accent"
-        >
+      <p className="flex flex-wrap items-center gap-3 text-[13px]">
+        <button type="button" onClick={reset} className="btn btn-primary">
           Try again
         </button>
-        <Link href="/" className="text-accent underline">
+        <Link href="/" className="btn">
           Home page
         </Link>
       </p>

@@ -148,7 +148,7 @@ export function ExportButton({ state }: { state: ExportState }) {
         onClick={onExport}
         disabled={disabled}
         aria-describedby={note ? "export-note" : undefined}
-        className="rounded-sm bg-accent px-3 py-1 text-[13px] font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary text-[13px]"
       >
         {busy ? "Exporting…" : "Export to Excel"}
       </button>
@@ -158,7 +158,7 @@ export function ExportButton({ state }: { state: ExportState }) {
           aria-expanded={open}
           aria-controls="export-options"
           onClick={() => setOpen((v) => !v)}
-          className="rounded-sm border border-rule px-3 py-1 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="btn text-[13px]"
         >
           Options
           {layout === "slide" && <span className="sr-only">: slide table</span>}
@@ -168,7 +168,7 @@ export function ExportButton({ state }: { state: ExportState }) {
             id="export-options"
             role="group"
             aria-label="Export options"
-            className="absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 border border-foreground bg-background p-4 text-[13px] text-foreground"
+            className="absolute top-full right-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-lg border border-rule bg-background p-4 text-[13px] text-foreground shadow-[0_12px_32px_-8px_rgb(15_23_41/0.35)]"
           >
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold">What to export</legend>

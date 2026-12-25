@@ -14,14 +14,14 @@ export function ErrorState({ error }: { error: ErrorResponseBody }) {
   return (
     <section
       role="alert"
-      className="max-w-xl border border-error/40 bg-error-bg px-4 py-3"
+      className="sheet flex max-w-2xl flex-col gap-2 border-l-4 border-l-error px-5 py-4"
     >
-      <h1 className="text-base font-semibold text-error">
+      <h1 className="font-display text-[22px] font-semibold text-error">
         {HEADINGS[error.code] ?? "Couldn't load this company"}
       </h1>
-      <p className="mt-1 text-sm">{error.message}</p>
+      <p className="text-[15px] leading-snug">{error.message}</p>
       {error.code === "INTERNAL" && (
-        <p className="mt-1 text-xs text-muted">Request ID {error.requestId}</p>
+        <p className="text-xs text-muted">Request ID {error.requestId}</p>
       )}
     </section>
   );
