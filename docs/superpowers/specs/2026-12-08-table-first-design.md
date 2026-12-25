@@ -1,6 +1,6 @@
 # Results page: comps table first
 
-Status: approved by Jiho, December 8, 2026. The visual system was later revised (December 25, 2026); blueprint §6 is the current rule, so the "Not doing" list below describes this change only. The price bar also holds the company's own price boxes, which were inside the Valuation block.
+Status: approved by Jiho, December 8, 2026. The visual system was later revised twice (both December 25, 2026; the second revision, adapted from the Linear and Vercel design analyses, replaced the first); blueprint §6 is the current rule, so the "Not doing" list below describes this change only. The price bar also holds the company's own price boxes, which were inside the Valuation block.
 
 ## Why
 
