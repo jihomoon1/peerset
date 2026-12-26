@@ -59,12 +59,14 @@ export function PriceAutofill({
   disabledReason,
   onQuote,
   onDone,
+  onStatus,
 }: {
   tickers: readonly string[]; // every listed class of the target and loaded peers
   inputs: Record<string, string>;
   disabledReason: string | null; // e.g. while peers are still loading
   onQuote: (q: QuoteSnapshot) => void; // one filled price, as it arrives
   onDone: (quotes: QuoteSnapshot[]) => void;
+  onStatus?: (text: string) => void; // progress and summary, for the price bar
 }) {
   const id = useId();
   // A remembered key is read from storage on the client only (the server snapshot is
@@ -85,6 +87,8 @@ export function PriceAutofill({
   const [progress, setProgress] = useState("");
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  const status = running ? progress || "Starting…" : summary;
+  useEffect(() => onStatus?.(status), [status, onStatus]);
 
   const unique = [...new Set(tickers)];
   const targets = unique.filter((t) => overwrite || !inputs[t]?.trim());

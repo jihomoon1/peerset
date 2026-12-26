@@ -89,6 +89,7 @@ export function Workbench({
   initial: WorkbenchUrlState;
 }) {
   const targetTickers = listedTickers(f);
+  const [fillStatus, setFillStatus] = useState("");
   const [peerSet, setPeerSet] = useState<PeerSetState>(() => ({
     target: f.identity.ticker,
     suggested: selection.ok
@@ -312,6 +313,7 @@ export function Workbench({
         dateError={priced.dateError}
         analysisDate={analysisDate}
         note={restoreNote}
+        fillStatus={fillStatus}
         target={
           <TargetPriceInputs
             f={f}
@@ -358,6 +360,7 @@ export function Workbench({
               },
             }));
           }}
+          onStatus={setFillStatus}
           onDone={(quotes) => {
             if (quotes.length === 0) return;
             // When every entered price now carries its own bar date, the shared date
@@ -386,6 +389,21 @@ export function Workbench({
         <h2 id="comps-heading" className="section-bar">
           Trading comps
         </h2>
+        <nav
+          aria-label="On this page"
+          className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]"
+        >
+          <span className="text-muted">Jump to</span>
+          <a href="#implied-heading" className="underline">
+            Implied valuation
+          </a>
+          <a href="#peer-panel-heading" className="underline">
+            Peers
+          </a>
+          <a href="#target-detail-heading" className="underline">
+            Company detail
+          </a>
+        </nav>
         <p role="status" aria-live="polite" className="text-[13px]">
           {counts.peers === 0 ? (
             <span className="text-muted">
@@ -438,6 +456,9 @@ export function Workbench({
         />
       </section>
 
+      <h2 id="target-detail-heading" className="section-bar">
+        {f.identity.ticker} in detail
+      </h2>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <OperatingBlock f={f} />
         <BalanceSheetBlock f={f} />
