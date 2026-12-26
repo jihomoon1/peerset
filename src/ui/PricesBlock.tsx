@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { CopyLinkButton } from "./CopyLinkButton";
 
 // The price bar above the comps table: the shared price date and the target's price
 // boxes, with the paste box and (as children) the Alpha Vantage autofill behind one
@@ -10,6 +11,7 @@ export function PricesBlock({
   dateError,
   analysisDate,
   note,
+  fillStatus,
   onDate,
   onPaste,
   target,
@@ -19,6 +21,7 @@ export function PricesBlock({
   dateError?: string;
   analysisDate: string;
   note?: string; // e.g. how many saved prices were put back
+  fillStatus?: string; // the autofill's latest progress or summary
   onDate: (date: string) => void;
   onPaste: (text: string) => string[]; // returns the lines it couldn't use
   target: ReactNode; // the target's price boxes
@@ -27,6 +30,16 @@ export function PricesBlock({
   const [paste, setPaste] = useState("");
   const [unmatched, setUnmatched] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  // Shown under the bar only while the panel is closed; inside the panel they have
+  // their own places.
+  const closedLines = open
+    ? []
+    : [
+        ...(fillStatus ? [`Price autofill: ${fillStatus}`] : []),
+        ...(unmatched.length > 0
+          ? [`Paste not used: ${unmatched.join("; ")}`]
+          : []),
+      ];
 
   return (
     <section
@@ -69,7 +82,23 @@ export function PricesBlock({
         >
           Paste or auto-fill prices
         </button>
+        <CopyLinkButton />
       </div>
+      {closedLines.map((line) => (
+        <p
+          key={line}
+          className={line.startsWith("Paste") ? "text-warn" : "text-muted"}
+        >
+          {line}{" "}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="underline"
+          >
+            Show details
+          </button>
+        </p>
+      ))}
       {note && (
         <p role="status" className="font-medium">
           {note}
